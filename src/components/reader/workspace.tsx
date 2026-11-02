@@ -326,7 +326,7 @@ export function ReaderWorkspace({ samples }: { samples: SampleOption[] }) {
                 role="tab"
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
-                className={`rounded-md px-3 py-1.5 ${tab === t ? "bg-navy text-white" : "text-ink-2 hover:bg-cream-2"}`}
+                className={`rounded-md px-3 py-1.5 ${tab === t ? "bg-solid text-on-solid" : "text-ink-2 hover:bg-cream-2"}`}
               >
                 {label}
               </button>
@@ -438,7 +438,7 @@ function ExportMenu({ onExport }: { onExport: (k: "latin" | "cyrillic" | "arabic
     ["cyrillic", "Matn — kirill (.txt)"],
     ["arabic", "Matn — arab yozuvi (.txt)"],
     ["json", "JSON (satrlar + koordinatalar)"],
-    ["page", "PAGE XML (Transkribus/eScriptorium)"],
+    ["page", "PAGE XML"],
   ];
   return (
     <div className="relative">
@@ -510,7 +510,7 @@ function ExplainPanel({
             key={b}
             onClick={() => onPick(b * 2)}
             className={`rounded-md border px-2.5 py-1 text-xs tabular-nums ${
-              start === b * 2 ? "border-navy bg-navy text-white" : "border-sand text-ink-2 hover:border-navy"
+              start === b * 2 ? "border-navy bg-solid text-on-solid" : "border-sand text-ink-2 hover:border-navy"
             }`}
           >
             {b + 1}-bayt

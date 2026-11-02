@@ -67,7 +67,7 @@ export function readingToPageXml(
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
 <PcGts xmlns="http://schema.primaresearch.org/PAGE/gts/pagecontent/2019-07-15">
-  <Metadata><Creator>DiwanUz</Creator><Created>${new Date().toISOString()}</Created></Metadata>
+  <Metadata><Creator>Turkiy Devon</Creator><Created>${new Date().toISOString()}</Created></Metadata>
   <Page imageFilename="${esc(image.name)}" imageWidth="${image.width}" imageHeight="${image.height}">
     <TextRegion id="r1">
 ${textLines}

@@ -22,7 +22,7 @@ export async function GET() {
     })),
   }));
   return Response.json(
-    { name: "DiwanUz ochiq qo'lyozma dataseti", license: "CC BY 4.0", stats, pages },
-    { headers: { "Content-Disposition": 'attachment; filename="diwanuz-dataset.json"' } },
+    { name: "Turkiy Devon ochiq qo'lyozma dataseti", license: "CC BY 4.0", stats, pages },
+    { headers: { "Content-Disposition": 'attachment; filename="turkiy-devon-dataset.json"' } },
   );
 }

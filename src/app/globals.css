@@ -1,29 +1,63 @@
 @import "tailwindcss";
 
 :root {
-  --navy: #193060;
-  --navy-600: #214080;
-  --navy-700: #1e3a74;
-  --sky: #5b7bd5;
-  --ink: #1f2430;
-  --ink-2: #535862;
-  --ink-3: #717680;
-  --cream: #fbf8f2;
-  --cream-2: #f6f0e2;
-  --cream-3: #f4ebdb;
-  --paper: #fdfcf8;
-  --sand: #e8dcc6;
-  --sand-2: #d4c5a3;
-  --gold: #8e855f;
-  --rail: #ece3d0;
-  --ok: #2f7d4f;
-  --warn: #b4542b;
+  /* Sepia palette, the warm brown family of classical poetry sites. */
+  --navy: #5f2a27;
+  --navy-600: #7a3b2f;
+  --navy-700: #3b1715;
+  --solid: #5f2a27;
+  --solid-hover: #7a3b2f;
+  --on-solid: #fff8f3;
+  --sky: #b5654b;
+  --ink: #231b18;
+  --ink-2: #4b433d;
+  --ink-3: #7a6e68;
+  --cream: #fbf8f6;
+  --cream-2: #f7f2ef;
+  --cream-3: #f3e9e3;
+  --paper: #ffffff;
+  --sand: #e9e2de;
+  --sand-2: #cfad9b;
+  --gold: #a4553c;
+  --rail: #eadfd9;
+  --ok: #397158;
+  --warn: #b13f3f;
+  --header: linear-gradient(270deg, #544c49 36.67%, #594e48 68.33%, #655148);
+  --hero-ink: #fff8f3;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --navy: #e8c9b8;
+  --navy-600: #f3dccd;
+  --navy-700: #fff1e8;
+  --solid: #b5654b;
+  --solid-hover: #cd6d51;
+  --on-solid: #fffaf6;
+  --sky: #cd8a70;
+  --ink: #f3e9e3;
+  --ink-2: #e1d6cf;
+  --ink-3: #b8a79e;
+  --cream: #160d0a;
+  --cream-2: #1e1410;
+  --cream-3: #2a1912;
+  --paper: #211611;
+  --sand: #4a3a32;
+  --sand-2: #6b5244;
+  --gold: #d9987f;
+  --rail: #3a2a22;
+  --ok: #7cc4a2;
+  --warn: #e98a8a;
+  --header: linear-gradient(270deg, #2a1f1b 36.67%, #2d211c 68.33%, #33241d);
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-navy: var(--navy);
   --color-navy-600: var(--navy-600);
   --color-navy-700: var(--navy-700);
+  --color-solid: var(--solid);
+  --color-on-solid: var(--on-solid);
   --color-sky: var(--sky);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
@@ -39,7 +73,7 @@
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --font-sans: var(--font-noto-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-spectral), Georgia, serif;
+  --font-serif: var(--font-noto-serif), Georgia, serif;
   --font-arabic: var(--font-naskh), "Noto Naskh Arabic", serif;
   --font-nastaliq: var(--font-nastaliq), var(--font-naskh), serif;
 }
@@ -50,7 +84,7 @@
   }
 
   body {
-    background: var(--cream);
+    background: var(--paper);
     color: var(--ink-2);
     font-family: var(--font-sans);
   }
@@ -58,8 +92,7 @@
   h1, h2, h3, .ff-serif {
     font-family: var(--font-serif);
     color: var(--navy);
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    font-weight: 700;
   }
 
   :focus-visible {
@@ -69,22 +102,39 @@
 }
 
 @layer components {
-  /* Page frame: thin vertical rails like an archival ledger. */
+  /* Page column. */
   .frame {
-    max-width: 1320px;
+    max-width: 1180px;
     margin-inline: auto;
-    border-inline: 1px solid var(--rail);
   }
 
-  /* Diagonal hatch separator between sections. */
   .hatch {
-    height: 36px;
-    border-block: 1px solid var(--rail);
-    background-image: repeating-linear-gradient(
-      -45deg,
-      transparent 0 7px,
-      var(--rail) 7px 8px
-    );
+    height: 1px;
+    max-width: 1180px;
+    margin-inline: auto;
+    background: var(--rail);
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--navy);
+  }
+  .section-title::before {
+    content: "";
+    width: 0.55rem;
+    height: 0.55rem;
+    transform: rotate(45deg);
+    background: var(--sky);
+  }
+
+  .verse {
+    font-family: var(--font-serif);
+    color: var(--ink);
   }
 
   .dotgrid {
@@ -109,14 +159,14 @@
     cursor: not-allowed;
   }
   .btn-navy {
-    background: var(--navy);
-    color: #fff;
+    background: var(--solid);
+    color: var(--on-solid);
   }
   .btn-navy:hover:not(:disabled) {
-    background: var(--navy-600);
+    background: var(--solid-hover);
   }
   .btn-white {
-    background: #fff;
+    background: var(--paper);
     color: var(--navy);
     border: 1px solid var(--sand);
   }
@@ -135,7 +185,7 @@
   .card {
     background: var(--paper);
     border: 1px solid var(--sand);
-    border-radius: 12px;
+    border-radius: 8px;
   }
 
   .chip {

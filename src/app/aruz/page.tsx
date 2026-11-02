@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AruzTool } from "@/components/aruz-tool";
 import { METERS } from "@/lib/aruz/meters";
 import { metersForGenre, scanPoem } from "@/lib/aruz/scan";
-import { POEMS, getPoet } from "@/content/poems";
+import { allLines, getPoet, POEMS } from "@/lib/corpus";
 
 export const metadata: Metadata = {
   title: "Aruz skaneri",
@@ -15,11 +15,12 @@ function examples() {
   const out: { label: string; lines: string[] }[] = [];
   for (const p of POEMS) {
     if (out.length >= 6) break;
-    const bayt = p.lines.slice(0, 2);
+    if (p.language !== "uz") continue;
+    const bayt = allLines(p).slice(0, 2);
     const best = scanPoem(bayt).best;
     // Only offer examples the open scanner reads cleanly and agrees with the genre.
     if (bayt.length === 2 && best?.mismatches === 0 && best.failed === 0 && metersForGenre(p.genre).includes(best.meter)) {
-      const poet = getPoet(p.poet)?.name.split(" ").pop() ?? "";
+      const poet = getPoet(p.poet)?.nameUz.split(" ").pop() ?? "";
       out.push({ label: `${poet}: ${p.title.slice(0, 28)}…`, lines: bayt });
     }
   }
@@ -45,7 +46,7 @@ export default function AruzPage() {
         <h2 className="text-3xl">Vaznlar katalogi</h2>
         <p className="mt-2 text-ink-3">
           Chig'atoy she'riyatida eng ko'p qo'llangan vaznlar. Vazn nomini o'rganish uchun{" "}
-          <Link href="/devon" className="text-navy underline">devondagi</Link> she'rlarni ham skanerlab ko'ring.
+          <Link href="/sherlar" className="text-navy underline">devondagi</Link> she'rlarni ham skanerlab ko'ring.
         </p>
         <div className="mt-6 overflow-x-auto card">
           <table className="w-full text-sm">

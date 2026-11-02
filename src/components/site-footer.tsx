@@ -3,63 +3,60 @@ import { Logo } from "./logo";
 
 const COLUMNS = [
   {
-    title: "Platforma",
+    title: "Shoirlar",
+    links: [
+      { href: "/shoirlar/xalqlar", label: "Xalqlar" },
+      { href: "/shoirlar/davrlar", label: "Davrlar" },
+      { href: "/shoirlar/shoiralar", label: "Shoiralar" },
+      { href: "/shoirlar", label: "Barcha shoirlar" },
+    ],
+  },
+  {
+    title: "She'rlar",
+    links: [
+      { href: "/mavzular", label: "Mavzular" },
+      { href: "/vaznlar", label: "Vaznlar" },
+      { href: "/qofiyalar", label: "Qofiyalar" },
+      { href: "/tasodifiy", label: "Tasodifiy she'r" },
+    ],
+  },
+  {
+    title: "Jamoa",
+    links: [
+      { href: "/jamoa", label: "Lenta" },
+      { href: "/iqtiboslar", label: "Iqtiboslar" },
+      { href: "/lugat", label: "She'riy lug'at" },
+      { href: "/royxat", label: "Qo'shilish" },
+    ],
+  },
+  {
+    title: "Xizmatlar",
     links: [
       { href: "/oqish", label: "Qo'lyozma o'qish" },
-      { href: "/qolyozmalar", label: "Qo'lyozmalar to'plami" },
+      { href: "/qolyozmalar", label: "Qo'lyozmalar" },
       { href: "/aruz", label: "Aruz skaneri" },
       { href: "/dataset", label: "Ochiq dataset" },
-    ],
-  },
-  {
-    title: "Devon",
-    links: [
-      { href: "/devon", label: "Shoirlar" },
-      { href: "/devon?janr=g'azal", label: "G'azallar" },
-      { href: "/devon?janr=ruboiy", label: "Ruboiylar" },
-      { href: "/aruz#vaznlar", label: "Aruz vaznlari" },
-    ],
-  },
-  {
-    title: "Kimlar uchun",
-    links: [
-      { href: "/loyiha#auditoriya", label: "Sharqshunoslar" },
-      { href: "/loyiha#auditoriya", label: "Talaba va o'qituvchilar" },
-      { href: "/loyiha#auditoriya", label: "Arxiv va kutubxonalar" },
-      { href: "/loyiha#auditoriya", label: "Dasturchilar" },
-    ],
-  },
-  {
-    title: "Loyiha",
-    links: [
-      { href: "/loyiha", label: "G'oya va innovatsiya" },
-      { href: "/loyiha#analoglar", label: "Analoglardan farqi" },
-      { href: "/loyiha#smeta", label: "Xarajatlar smetasi" },
-      { href: "/loyiha#natijalar", label: "Kutilayotgan natijalar" },
     ],
   },
 ];
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-rail bg-paper">
-      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 py-14 grid gap-10 md:grid-cols-[1.3fr_repeat(4,1fr)]">
-        <div className="space-y-4">
+    <footer className="mt-12" style={{ background: "var(--header)" }}>
+      <div className="mx-auto grid max-w-[1180px] gap-10 px-4 py-12 md:grid-cols-[1.4fr_repeat(4,1fr)]">
+        <div className="space-y-3">
           <Logo />
-          <p className="text-sm leading-relaxed text-ink-3 max-w-xs">
-            Qo'lyozma merosimizni o'qiladigan, qidiriladigan va hamma uchun ochiq qiladigan platforma.
+          <p className="max-w-xs text-sm leading-relaxed text-[var(--hero-ink)]/75">
+            Turkiy xalqlar she'riyatining ochiq kutubxonasi: bir joyda, ko'p tilda, hamma uchun.
           </p>
-          <Link href="/oqish" className="btn btn-navy text-sm">
-            Qo'lyozma yuklash
-          </Link>
         </div>
         {COLUMNS.map((c) => (
           <div key={c.title}>
-            <h3 className="font-sans text-sm font-semibold text-navy mb-3">{c.title}</h3>
-            <ul className="space-y-2 text-sm">
+            <h3 className="font-sans text-sm font-semibold text-[var(--hero-ink)]">{c.title}</h3>
+            <ul className="mt-3 space-y-2 text-sm">
               {c.links.map((l) => (
-                <li key={l.label}>
-                  <Link href={l.href} className="text-ink-3 hover:text-navy">
+                <li key={l.href}>
+                  <Link href={l.href} className="text-[var(--hero-ink)]/70 hover:text-[var(--hero-ink)]">
                     {l.label}
                   </Link>
                 </li>
@@ -68,11 +65,10 @@ export function SiteFooter() {
           </div>
         ))}
       </div>
-      <div className="border-t border-rail">
-        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 py-5 flex flex-wrap gap-3 justify-between text-xs text-ink-3">
-          <span>DiwanUz · Toshkent davlat sharqshunoslik universiteti · «Eng innovatsion g'oya» tanlovi uchun</span>
-          <span>Qo'lyozma tasvirlari ochiq litsenziyali manbalardan olingan</span>
-        </div>
+      <div className="border-t border-white/10">
+        <p className="mx-auto max-w-[1180px] px-4 py-4 text-xs text-[var(--hero-ink)]/60">
+          She'r matnlari ochiq manbalardan olingan; har bir she'r sahifasida manbasi ko'rsatilgan.
+        </p>
       </div>
     </footer>
   );

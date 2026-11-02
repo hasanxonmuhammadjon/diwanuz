@@ -1,10 +1,6 @@
-// Persistence for AI reading cache and the crowd-corrected dataset.
-// Uses Postgres (Neon) when DATABASE_URL is set; otherwise a JSON file under
-// .data/ (local dev), falling back to memory on read-only hosts.
+// AI reading cache and the crowd-corrected manuscript dataset.
 
-import { neon } from "@neondatabase/serverless";
-import { promises as fs } from "node:fs";
-import path from "node:path";
+import { db } from "@/lib/db";
 import type { ReadLine } from "@/lib/reading";
 
 export interface Correction {
@@ -26,13 +22,6 @@ export interface DatasetStats {
   contributors: number;
 }
 
-interface Backend {
-  getCache(key: string): Promise<unknown | null>;
-  setCache(key: string, value: unknown): Promise<void>;
-  addCorrection(c: Correction): Promise<void>;
-  listCorrections(): Promise<Correction[]>;
-}
-
 export function countEdited(c: Pick<Correction, "aiLines" | "lines">): number {
   return c.lines.filter((l, i) => {
     const ai = c.aiLines[i];
@@ -40,86 +29,27 @@ export function countEdited(c: Pick<Correction, "aiLines" | "lines">): number {
   }).length;
 }
 
-function postgresBackend(url: string): Backend {
-  const sql = neon(url);
-  let ready: Promise<unknown> | null = null;
-  const init = () =>
-    (ready ??= Promise.all([
-      sql`CREATE TABLE IF NOT EXISTS ai_cache (key text PRIMARY KEY, value jsonb NOT NULL, created_at timestamptz DEFAULT now())`,
-      sql`CREATE TABLE IF NOT EXISTS corrections (id text PRIMARY KEY, data jsonb NOT NULL, created_at timestamptz DEFAULT now())`,
-    ]));
+export function store() {
   return {
-    async getCache(key) {
-      await init();
-      const rows = await sql`SELECT value FROM ai_cache WHERE key = ${key}`;
+    async getCache(key: string): Promise<unknown | null> {
+      const rows = await (await db()).query<{ value: unknown }>("SELECT value FROM ai_cache WHERE key = $1", [key]);
       return rows[0]?.value ?? null;
     },
-    async setCache(key, value) {
-      await init();
-      await sql`INSERT INTO ai_cache (key, value) VALUES (${key}, ${JSON.stringify(value)}::jsonb)
-                ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`;
+    async setCache(key: string, value: unknown): Promise<void> {
+      await (await db()).query(
+        `INSERT INTO ai_cache (key, value) VALUES ($1, $2::jsonb)
+         ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+        [key, JSON.stringify(value)],
+      );
     },
-    async addCorrection(c) {
-      await init();
-      await sql`INSERT INTO corrections (id, data) VALUES (${c.id}, ${JSON.stringify(c)}::jsonb)`;
+    async addCorrection(c: Correction): Promise<void> {
+      await (await db()).query("INSERT INTO corrections (id, data) VALUES ($1, $2::jsonb)", [c.id, JSON.stringify(c)]);
     },
-    async listCorrections() {
-      await init();
-      const rows = await sql`SELECT data FROM corrections ORDER BY created_at DESC`;
-      return rows.map((r) => r.data as Correction);
-    },
-  };
-}
-
-function fileBackend(dir: string): Backend {
-  const file = path.join(dir, "store.json");
-  type Shape = { cache: Record<string, unknown>; corrections: Correction[] };
-  let mem: Shape | null = null;
-  let writable = true;
-
-  const load = async (): Promise<Shape> => {
-    if (mem) return mem;
-    try {
-      mem = JSON.parse(await fs.readFile(file, "utf8")) as Shape;
-    } catch {
-      mem = { cache: {}, corrections: [] };
-    }
-    return mem;
-  };
-  const save = async () => {
-    if (!writable || !mem) return;
-    try {
-      await fs.mkdir(dir, { recursive: true });
-      await fs.writeFile(file, JSON.stringify(mem));
-    } catch {
-      writable = false; // read-only filesystem: keep data in memory only
-    }
-  };
-  return {
-    async getCache(key) {
-      return (await load()).cache[key] ?? null;
-    },
-    async setCache(key, value) {
-      (await load()).cache[key] = value;
-      await save();
-    },
-    async addCorrection(c) {
-      (await load()).corrections.unshift(c);
-      await save();
-    },
-    async listCorrections() {
-      return (await load()).corrections;
+    async listCorrections(): Promise<Correction[]> {
+      const rows = await (await db()).query<{ data: Correction }>("SELECT data FROM corrections ORDER BY created_at DESC");
+      return rows.map((r) => r.data);
     },
   };
-}
-
-let backend: Backend | null = null;
-export function store(): Backend {
-  if (!backend) {
-    const url = process.env.DATABASE_URL;
-    backend = url ? postgresBackend(url) : fileBackend(path.join(process.cwd(), ".data"));
-  }
-  return backend;
 }
 
 export async function datasetStats(): Promise<DatasetStats> {
