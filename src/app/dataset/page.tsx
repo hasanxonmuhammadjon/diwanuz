@@ -37,7 +37,7 @@ export default function DatasetPage() {
         <h1 className="mt-1 text-4xl">Chig'atoy qo'lyozmalari dataseti</h1>
         <p className="mt-2 max-w-2xl text-ink-3">
           Hozircha chig'atoy qo'lyozmalarini o'qiydigan ochiq AI model ham, uni o'qitish uchun ochiq dataset ham yo'q.
-          DiwanUz'da tuzatilgan har bir satr shu bo'shliqni to'ldiradi.
+          Turkiy Devon'da tuzatilgan har bir satr shu bo'shliqni to'ldiradi.
         </p>
         <div className="mt-10">
           <Suspense fallback={<div className="skeleton h-20 w-full" />}>
