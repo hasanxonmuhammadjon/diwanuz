@@ -3,11 +3,12 @@
 
 import data from "@/content/corpus/index.json";
 import oldLexicon from "@/content/corpus/old-lexicon.json";
+import navoiySpellings from "@/content/corpus/navoiy-spellings.json";
 import oldOverrides from "@/content/corpus/old-overrides.json";
 import { COUNTRIES, ERAS, LANGUAGES, TOPICS, getLanguage, type Country } from "@/content/taxonomy";
 import { metersForGenre, scanPoem } from "@/lib/aruz/scan";
 import { NAVOIY_SPELLINGS } from "@/lib/navoiy-lugat";
-import { lineToOldScript, type OldLexicon } from "@/lib/translit/old-script";
+import { lineToOldScript, lineToOldTagged, type OldLexicon } from "@/lib/translit/old-script";
 import { countSyllables, foldForSearch } from "@/lib/translit/turkic";
 
 export interface Poet {
@@ -60,9 +61,13 @@ export const poemsOf = (poetSlug: string) => poemsByPoet.get(poetSlug) ?? [];
 export const allLines = (p: Poem) => p.stanzas.flat();
 export const bayts = (p: Poem) => allLines(p).length;
 
-// Uzbek spellings: etymological dictionaries, then the printed Navoiy dictionary, then reviewed fixes.
+// Uzbek spellings: etymological dictionaries, then the printed Navoiy dictionaries (Hasanov 1993,
+// Shamsiev–Ibrohimov 1972, Fozilov) and Persian originals gathered by scripts/navoiy-asarlar/build-spellings.py,
+// then reviewed fixes.
+const SPELLINGS = navoiySpellings as unknown as { w: Record<string, [string, string]>; loans: string[] };
+const UZ_LOANS = new Set(SPELLINGS.loans);
 const LEXICONS: Record<string, OldLexicon> = {
-  uz: { ...oldLexicon.uz, ...NAVOIY_SPELLINGS, ...oldOverrides },
+  uz: { ...oldLexicon.uz, ...NAVOIY_SPELLINGS, ...Object.fromEntries(Object.entries(SPELLINGS.w).map(([k, [spelling]]) => [k, spelling])), ...oldOverrides },
   tr: oldLexicon.ota,
   az: oldLexicon.ota,
   gag: oldLexicon.ota,
@@ -88,6 +93,8 @@ export function writtenInArabicScript(p: Poem): boolean {
 /** Lines in the old script, using the dictionary lexicon that only the server holds. */
 export function toOldLines(lines: string[], language: string): string[] {
   const script = getLanguage(language)?.script ?? "latin";
+  // Uzbek Latin also knows which words are Arabic or Persian, for the unwritten izafa.
+  if (language === "uz" && script === "latin") return lines.map((l) => lineToOldTagged(l, LEXICONS.uz, UZ_LOANS).text);
   return lines.map((l) => lineToOldScript(l, language, script, LEXICONS[language]));
 }
 

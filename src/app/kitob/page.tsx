@@ -52,8 +52,11 @@ export default function Page() {
             tarjimalari kiritilmagan.
           </p>
           <p className="mt-2 text-ink-3">
-            Oʻzbekcha asarlarni lotin, kirill, 2027-yilgi yangi alifbo va eski oʻzbek yozuvida oʻqish mumkin. Mundarija har doim yonda turadi,
-            betlar tugma yoki klaviatura strelkalari bilan varaqlanadi.
+            Oʻzbekcha asarlarni lotin, kirill, 2027-yilgi yangi alifbo va eski oʻzbek yozuvida, forsiy devonni esa fors yozuvidagi aslida
+            oʻqish mumkin. Mundarija har doim yonda turadi, betlar tugma yoki klaviatura strelkalari bilan varaqlanadi.
+          </p>
+          <p className="mt-3">
+            <Link href="/kitob/eski-yozuv" className="text-gold hover:underline">Eski yozuvdagi matn qanday tiklandi →</Link>
           </p>
         </section>
       </div>

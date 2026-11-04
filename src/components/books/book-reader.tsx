@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/icon";
@@ -12,6 +13,8 @@ type Block = [kind: "h" | "c" | "t" | "e" | "n" | "v" | "p" | "s", text: string]
 type Page = { n: number; b: Block[] };
 type View = "lotin" | "kirill" | "yangi" | "eski";
 type Poem = { p: number; k?: number; first: string };
+/** A block in the stored old script: its text and one source letter per word (d, g, a, r, o), or null for numerals and breaks. */
+type OldBlock = [text: string, tags: string] | null;
 
 const VIEWS: { id: View; label: string }[] = [
   { id: "lotin", label: "Lotin" },
@@ -19,6 +22,33 @@ const VIEWS: { id: View; label: string }[] = [
   { id: "yangi", label: "Yangi alifbo" },
   { id: "eski", label: "Eski yozuv" },
 ];
+const PERSIAN_VIEWS: { id: View; label: string }[] = [
+  { id: "kirill", label: "Кирилл" },
+  { id: "eski", label: "Fors yozuvi" },
+];
+
+// One run of letters per word in the stored old script (parts of one word are joined by no-break spaces).
+const OLD_WORD = /([\u0621-\u064a\u0671-\u06d3\u06fa-\u06ff\u200c\u00a0]+)/;
+
+/** The stored old-script text, with the words only sound rules spelt marked for the reader to check. */
+function OldText({ block, marks }: { block: [string, string]; marks: boolean }) {
+  const [text, tags] = block;
+  if (!marks || !/[ar]/.test(tags)) return <>{text}</>;
+  const parts = text.split(OLD_WORD);
+  if ((parts.length - 1) / 2 !== tags.length) return <>{text}</>;
+  return (
+    <>
+      {parts.map((part, i) => {
+        const tag = i % 2 === 1 ? tags[(i - 1) / 2] : "";
+        if (tag === "r")
+          return <span key={i} title="Lugʻatlarda topilmadi: qoida boʻyicha yozilgan" className="underline decoration-warn decoration-dotted decoration-2 underline-offset-[0.5em]">{part}</span>;
+        if (tag === "a")
+          return <span key={i} title="Lugʻatlarda topilmadi: AI taklifi, mutaxassis tekshiruvi kutilmoqda" className="underline decoration-gold decoration-dotted decoration-2 underline-offset-[0.5em]">{part}</span>;
+        return part;
+      })}
+    </>
+  );
+}
 
 // The contents panel starts open on a wide screen and folded on a phone.
 const WIDE = "(min-width: 1024px)";
@@ -63,7 +93,26 @@ function poemsOf(pages: Page[]): Poem[] {
   return out;
 }
 
-function PageBody({ blocks, view, persian, old }: { blocks: Block[]; view: View; persian: boolean; old: string[] | null }) {
+/** Where the words of the book's old-script text came from, in percent. */
+function OldSources({ stats }: { stats: Record<string, number> }) {
+  const total = Object.values(stats).reduce((a, b) => a + b, 0) || 1;
+  const pct = (k: string) => Math.round((100 * (stats[k] ?? 0)) / total);
+  const parts = [
+    stats.o ? `asl matndan ${pct("o")}%` : null,
+    `lugʻatdan ${pct("d")}%`,
+    `lugʻat oʻzagi va grammatika ${pct("g")}%`,
+    stats.a ? `AI taklifi ${pct("a")}%` : null,
+    `taxmin ${pct("r")}%`,
+  ].filter(Boolean);
+  return (
+    <span>
+      Soʻzlar: {parts.join(" · ")}{" "}
+      <Link href="/kitob/eski-yozuv" className="text-gold hover:underline">Batafsil</Link>
+    </span>
+  );
+}
+
+function PageBody({ blocks, view, persian, old, marks }: { blocks: Block[]; view: View; persian: boolean; old: OldBlock[] | null; marks: boolean }) {
   const rtl = !!old;
   // In the old script every block keeps the nastaliq face and its tall line height; the serif and
   // verse classes of the Latin page would override both.
@@ -71,7 +120,8 @@ function PageBody({ blocks, view, persian, old }: { blocks: Block[]; view: View;
   return (
     <div data-noi18n dir={rtl ? "rtl" : undefined} className={rtl ? "nastaliq text-[1.35rem]" : persian ? "text-[1.15rem]" : ""}>
       {blocks.map(([kind, raw], i) => {
-        const text = old ? old[i] || raw : render(raw, view, persian);
+        const stored = old?.[i];
+        const text = stored ? <OldText block={stored} marks={marks} /> : render(raw, view, persian);
         switch (kind) {
           case "h":
             return <h3 key={i} className={`mt-8 text-center ${serif} text-xl font-bold text-navy first:mt-0`}>{text}</h3>;
@@ -95,7 +145,7 @@ function PageBody({ blocks, view, persian, old }: { blocks: Block[]; view: View;
   );
 }
 
-export function BookReader({ slug, persian, devon, pages, toc, poems }: {
+export function BookReader({ slug, persian, devon, pages, toc, poems, oldStats }: {
   slug: string;
   persian: boolean;
   /** A devon gets an index of its poems' first lines next to the contents. */
@@ -103,14 +153,17 @@ export function BookReader({ slug, persian, devon, pages, toc, poems }: {
   pages: number[];
   toc: TocEntry[];
   poems: { p: number; k: number }[];
+  /** How many words of the stored old script came from each source (d, g, r, o). */
+  oldStats?: Record<string, number>;
 }) {
   const params = useSearchParams();
   const [book, setBook] = useState<Page[] | null>(null);
   const [failed, setFailed] = useState(false);
   // A link can open the book at a page: ?bet=N.
   const [at, setAt] = useState(() => Math.max(0, pages.indexOf(Number(params.get("bet")))));
-  const [view, setView] = useState<View>("lotin");
-  const [old, setOld] = useState<Map<number, string[]>>(new Map());
+  const [view, setView] = useState<View>(persian ? "kirill" : "lotin");
+  const [eski, setEski] = useState<Map<number, OldBlock[]> | null>(null);
+  const [marks, setMarks] = useState(false);
   const [tab, setTab] = useState<"toc" | "poems">(devon ? "poems" : "toc");
   const wide = useSyncExternalStore(onWidthChange, () => window.matchMedia(WIDE).matches, () => true);
   const [panelToggled, setPanelOpen] = useState<boolean | null>(null);
@@ -161,20 +214,20 @@ export function BookReader({ slug, persian, devon, pages, toc, poems }: {
     return () => window.removeEventListener("keydown", onKey);
   }, [at, go]);
 
-  // The old script comes from the server, whose dictionaries the converter needs; one page at a time.
+  // The old script is written once for the whole book (scripts/navoiy-asarlar/old-script.ts) and
+  // loaded the first time the reader asks for it.
   const current = byNumber.get(page);
   useEffect(() => {
-    if (view !== "eski" || !current || old.has(page)) return;
+    if (view !== "eski" || eski) return;
     let live = true;
-    const text = current.b.map(([, t]) => t).join("\n").slice(0, 5000);
-    fetch("/api/yozuv", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) })
+    fetch(`/navoiy-eski/${slug}.json`)
       .then((r) => r.json())
-      .then((json: { old?: string }) => live && json.old && setOld((m) => new Map(m).set(page, json.old!.split("\n"))))
+      .then((json: { pages: { n: number; b: OldBlock[] }[] }) => live && setEski(new Map(json.pages.map((p) => [p.n, p.b]))))
       .catch(() => {});
     return () => {
       live = false;
     };
-  }, [view, current, page, old]);
+  }, [view, eski, slug]);
 
   const section = lastAtOrBefore(toc, page);
   const q = filter.trim().toLowerCase();
@@ -278,15 +331,13 @@ export function BookReader({ slug, persian, devon, pages, toc, poems }: {
 
       <div className="min-w-0 space-y-4">
         <div className="flex flex-wrap items-center gap-2">
-          {!persian && (
-            <div className="flex flex-wrap rounded-md border border-sand p-0.5 text-sm" role="group" aria-label="Yozuv">
-              {VIEWS.map((v) => (
-                <button key={v.id} type="button" aria-pressed={view === v.id} onClick={() => setView(v.id)} className={tabClass(view === v.id)}>
-                  {v.label}
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="flex flex-wrap rounded-md border border-sand p-0.5 text-sm" role="group" aria-label="Yozuv">
+            {(persian ? PERSIAN_VIEWS : VIEWS).map((v) => (
+              <button key={v.id} type="button" aria-pressed={view === v.id} onClick={() => setView(v.id)} className={tabClass(view === v.id)}>
+                {v.label}
+              </button>
+            ))}
+          </div>
           <form
             className="ml-auto flex items-center gap-2"
             onSubmit={(e) => {
@@ -300,6 +351,22 @@ export function BookReader({ slug, persian, devon, pages, toc, poems }: {
             </button>
           </form>
         </div>
+
+        {view === "eski" && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border border-rail bg-cream-2 px-4 py-2 text-xs text-ink-2">
+            {oldStats && <OldSources stats={oldStats} />}
+            <label className="ml-auto flex cursor-pointer items-center gap-2">
+              <input type="checkbox" checked={marks} onChange={(e) => setMarks(e.target.checked)} className="accent-[var(--gold)]" />
+              Taxminlarni koʻrsatish
+            </label>
+            {marks && (
+              <span className="flex basis-full justify-end gap-4">
+                <span className="underline decoration-gold decoration-dotted decoration-2 underline-offset-4">AI taklifi</span>
+                <span className="underline decoration-warn decoration-dotted decoration-2 underline-offset-4">qoida boʻyicha taxmin</span>
+              </span>
+            )}
+          </div>
+        )}
 
         {results && (
           <div className="card p-4 text-sm">
@@ -333,8 +400,8 @@ export function BookReader({ slug, persian, devon, pages, toc, poems }: {
             <p className="text-center text-ink-3">Yuklanmoqda…</p>
           ) : (
             <>
-              <PageBody blocks={current.b} view={view} persian={persian} old={view === "eski" ? old.get(page) ?? null : null} />
-              {view === "eski" && !old.has(page) && <p className="mt-4 text-center text-xs text-ink-3">Eski yozuvga oʻgirilmoqda…</p>}
+              <PageBody blocks={current.b} view={view} persian={persian} old={view === "eski" ? eski?.get(page) ?? null : null} marks={marks} />
+              {view === "eski" && !eski && <p className="mt-4 text-center text-xs text-ink-3">Eski yozuv yuklanmoqda…</p>}
             </>
           )}
         </article>

@@ -1,7 +1,7 @@
 // Uzbek in its three modern alphabets: Cyrillic (1940), Latin (1995) and the Latin of the 2026 law
 // (in force 22 April 2027): Ö Ğ Ş Ç replace oʻ gʻ sh ch, and ng is no longer a letter. Safe for client code.
 
-import { normalizeApostrophes } from "./cyrillic";
+import { normalizeApostrophes } from "./cyrillic.ts";
 
 const CYR: Record<string, string> = {
   а: "a", б: "b", в: "v", г: "g", ғ: "g'", д: "d", ж: "j", з: "z", и: "i", й: "y", к: "k", қ: "q", л: "l", м: "m", н: "n", о: "o",

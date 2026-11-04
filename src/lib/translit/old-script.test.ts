@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lineToOldScript } from "./old-script";
+import { lineToOldScript, lineToOldTagged } from "./old-script";
 
 const uz = (s: string) => lineToOldScript(s, "uz", "latin");
 
@@ -85,5 +85,37 @@ describe("old script for other Turkic languages", () => {
 
   it("leaves texts already in Arabic script alone", () => {
     expect(lineToOldScript("ئۇيغۇر", "ug", "arabic")).toBe("ئۇيغۇر");
+  });
+});
+
+describe("Navoiy's grammar and Arabic phrases", () => {
+  const lex = { shayx: "شیخ", islom: "اسلام", rahmon: "رحمن", rahim: "رحیم", aliy: "علی", mutaol: "متعال", gavhar: "گوهر", bayon: "بیان" };
+
+  it("spells a dictionary stem with a chain of suffixes", () => {
+    expect(uz("husnig'a")).toBe("حسنیغه");
+    expect(uz("ko'ngli")).toBe("کونگلی");
+    expect(uz("devonalar")).toBe("دیوانه‌لر");
+  });
+
+  it("writes the Arabic article with the word it belongs to", () => {
+    expect(lineToOldScript("shayx ul-islom", "uz", "latin", lex)).toBe("شیخ الاسلام");
+    expect(lineToOldScript("bismillohir-rahmonir-rahim", "uz", "latin", lex)).toBe("بسم الله الرحمن الرحیم");
+    expect(lineToOldScript("huval-aliyul-mutaol", "uz", "latin", lex)).toBe("هو العلی المتعال");
+    expect(uz("gul-gul")).toBe("گل گل");
+  });
+
+  it("leaves the izafa unwritten between two Arabic-Persian words", () => {
+    const loans = new Set(["gavhar", "bayon"]);
+    expect(lineToOldTagged("gavhari bayon", lex, loans).text).toBe("گوهر بیان");
+    expect(lineToOldTagged("gavhari bayon", lex).text).toBe("گوهری بیان");
+  });
+
+  it("spells a Persian compound from its two dictionary words", () => {
+    expect(lineToOldScript("sohibjamollar", "uz", "latin", { sohib: "صاحب", jamol: "جمال" })).toBe("صاحبجماللار");
+  });
+
+  it("records where each spelling came from", () => {
+    const { words } = lineToOldTagged("ishqing kelmadi shayx ul-islom", lex);
+    expect(words.map((w) => w.via)).toEqual(["stem", "rule", "exact", "arabic"]);
   });
 });

@@ -27,4 +27,28 @@ describe("Navoiy's works", () => {
       expect(uzbek).toEqual([]);
     }
   });
+
+  it("stores the old script block for block, with one source letter per word", () => {
+    const WORD = /[\u0621-\u064a\u0671-\u06d3\u06fa-\u06ff\u200c\u00a0]+/g;
+    let words = 0;
+    let tagged = 0;
+    for (const meta of BOOKS) {
+      const book = read(meta.slug);
+      const old = JSON.parse(readFileSync(path.join(process.cwd(), "public", "navoiy-eski", `${meta.slug}.json`), "utf8")) as {
+        pages: { n: number; b: ([string, string] | null)[] }[];
+      };
+      expect(old.pages.map((p) => p.n)).toEqual(book.pages.map((p) => p.n));
+      old.pages.forEach((page, i) => {
+        expect(page.b.length).toBe(book.pages[i].b.length);
+        for (const block of page.b) {
+          if (!block) continue;
+          expect(block[1]).toMatch(/^[dgaro]*$/);
+          words++;
+          if ((block[0].match(WORD) ?? []).length === block[1].length) tagged++;
+        }
+      });
+    }
+    // Nearly every block lines its words up with their source letters, so the reader can mark them.
+    expect(tagged / words).toBeGreaterThan(0.97);
+  });
 });

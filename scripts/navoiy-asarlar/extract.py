@@ -54,6 +54,21 @@ CREDIT_LINE = re.compile(r"тайёрловчи(лар)?:?$|^[А-ЯЁЎҚҒҲ]\.
 UZ_WORDS = re.compile(r"нинг\b|\bбилан\b|\bучун\b|\bэди\b|\bэмас\b|\bдеб\b|\bбўл|\bқил|\bбу\b|\bҳам\b|лар\b|ган\b|\bни\b|дан\b")
 FA_WORDS = re.compile(r"\bаст\b|\bки\b|\bба\b|\bаз\b|\bдар\b|ро\b|\bчу\b|\bбо\b|\bман\b|\bту\b|\bзи\b|\bҳаст\b|\bнест\b")
 
+# Names set in spaced capitals come out of the text layer one letter at a time, word breaks lost:
+# «М и р М а х д у м», «X а з о й и н у л-м а о н и й» (with a Latin X). Joined back, a capital
+# after a small letter starts a new word: «Мир Махдум», «Хазойинул-маоний».
+LOOKALIKE = str.maketrans("XAaBCcEeHKMOoPpTxy", "ХАаВСсЕеНКМОоРрТху")
+SPACED = re.compile(r"(?<![^\s«(„“\"])((?:[A-Za-zЁА-яЎўҚқҒғҲҳ][ъь]?(?:-[A-Za-zЁА-яЎўҚқҒғҲҳ])?\s){2,}[A-Za-zЁА-яЎўҚқҒғҲҳ][ъь]?(?:-[^\s]+)?)(?=[\s\d,.:;»!?)—–-]|$)")
+
+def unspace(line):
+    def join(m):
+        letters = m.group(1).translate(LOOKALIKE).split()
+        out = letters[0]
+        for x in letters[1:]:
+            out += (" " if x[0].isupper() and out[-1].islower() else "") + x
+        return out
+    return SPACED.sub(join, line)
+
 def pages_of(path):
     pages, cur, n = [], [], None
     for raw in open(path, encoding="utf-8"):
@@ -64,7 +79,7 @@ def pages_of(path):
                 pages.append((n, cur))
             n, cur = int(m.group(1)), []
         else:
-            cur.append(line.strip())
+            cur.append(unspace(line.strip()))
     if n is not None:
         pages.append((n, cur))
     return pages
@@ -99,6 +114,11 @@ def tajik_or_uzbek(s):
     uz, fa = len(UZ_WORDS.findall(s.lower())), len(FA_WORDS.findall(s.lower()))
     return "uz" if uz > fa else "fa" if fa > uz else None
 
+# The editors' translations of Arabic quotations: «25 а.: Оллоҳ уларнинг…» lines and «(а.: …)» asides,
+# and their glosses signed with initials: «(риёкорлар – С. Ғ.)».
+EDITOR_LINE = re.compile(r"^\d{1,4}\s+[аф]\.:\s")
+EDITOR_ASIDE = re.compile(r"\s*\((?:[аф]\.:[^()]*|[^()]*[–—-]\s*[А-ЯЎҚҒҲ]\.\s?[А-ЯЎҚҒҲ]\.)\)")
+
 def blocks_of(lines, persian, state):
     """Joins wrapped prose lines; returns [type, text] with type h(eading), n(umber), v(erse), p(rose)
     and s(eparator) between unnumbered poems. state carries the last line's language across pages."""
@@ -108,6 +128,9 @@ def blocks_of(lines, persian, state):
             continue
         if CREDIT.search(s) and is_heading(s):
             continue
+        if EDITOR_LINE.match(s):
+            continue
+        s = EDITOR_ASIDE.sub("", s)
         if SOURCE_REF.search(s) or CREDIT_LINE.search(s) or (SIGLA.search(s) and not is_heading(s)):
             continue
         # The PDF's text layer has the digit 3 for the letter З at some word starts: «3и» → «Зи».
