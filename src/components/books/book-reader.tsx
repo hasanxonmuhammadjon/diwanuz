@@ -65,27 +65,30 @@ function poemsOf(pages: Page[]): Poem[] {
 
 function PageBody({ blocks, view, persian, old }: { blocks: Block[]; view: View; persian: boolean; old: string[] | null }) {
   const rtl = !!old;
+  // In the old script every block keeps the nastaliq face and its tall line height; the serif and
+  // verse classes of the Latin page would override both.
+  const serif = rtl ? "" : "font-serif";
   return (
-    <div data-noi18n dir={rtl ? "rtl" : undefined} className={rtl ? "nastaliq text-[1.35rem] leading-[2.5]" : persian ? "text-[1.15rem]" : ""}>
+    <div data-noi18n dir={rtl ? "rtl" : undefined} className={rtl ? "nastaliq text-[1.35rem]" : persian ? "text-[1.15rem]" : ""}>
       {blocks.map(([kind, raw], i) => {
         const text = old ? old[i] || raw : render(raw, view, persian);
         switch (kind) {
           case "h":
-            return <h3 key={i} className="mt-8 text-center font-serif text-xl font-bold text-navy first:mt-0">{text}</h3>;
+            return <h3 key={i} className={`mt-8 text-center ${serif} text-xl font-bold text-navy first:mt-0`}>{text}</h3>;
           case "c":
             return <p key={i} className="mt-10 text-center font-serif text-lg text-gold first:mt-0">{raw}</p>;
           case "t":
-            return <p key={i} className="mx-auto mt-2 max-w-2xl text-center text-[0.98rem] italic leading-relaxed text-ink-2">{text}</p>;
+            return <p key={i} className={`mx-auto mt-2 max-w-2xl text-center text-[0.98rem] text-ink-2 ${rtl ? "" : "italic leading-relaxed"}`}>{text}</p>;
           case "e":
-            return <h4 key={i} className="mt-6 font-serif text-lg font-bold text-navy first:mt-0">{text}</h4>;
+            return <h4 key={i} className={`mt-6 ${serif} text-lg font-bold text-navy first:mt-0`}>{text}</h4>;
           case "n":
-            return <p key={i} className="mt-7 text-center text-sm font-semibold tabular-nums text-gold first:mt-0">{raw}</p>;
+            return <p key={i} className="mt-7 text-center font-sans text-sm font-semibold tabular-nums text-gold first:mt-0">{raw}</p>;
           case "s":
-            return <p key={i} aria-hidden="true" className="my-6 text-center text-xs tracking-[0.8em] text-gold">***</p>;
+            return <p key={i} aria-hidden="true" className="my-6 text-center font-sans text-xs tracking-[0.8em] text-gold">***</p>;
           case "v":
-            return <p key={i} className="verse text-center text-[1.15rem] leading-[1.9]">{text}</p>;
+            return <p key={i} className={rtl ? "text-center" : "verse text-center text-[1.15rem] leading-[1.9]"}>{text}</p>;
           default:
-            return <p key={i} className={`mt-2 text-justify leading-relaxed ${rtl ? "" : "indent-6"}`}>{text}</p>;
+            return <p key={i} className={rtl ? "mt-2 text-justify" : "mt-2 text-justify indent-6 leading-relaxed"}>{text}</p>;
         }
       })}
     </div>
