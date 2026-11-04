@@ -1,15 +1,12 @@
 // B. Hasanov, «Навоий асарлари учун қисқача луғат» (Fan, 1993): words in Navoiy's works.
 // The word list and old-script spellings are public (navoiy-lugat-words.json). The definitions are the
-// author's text: they load only from the private dataset, when it is present on this machine, until the
-// rights holder gives written permission to publish them. Server-only.
+// author's text: pages never carry them; /api/lugat hands them out only in the presentation mode
+// (src/lib/navoiy-meanings.ts) until the rights holder gives written permission to publish them.
 
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
 import words from "@/content/corpus/navoiy-lugat-words.json";
 import { glossaryLookup } from "@/content/glossary";
 import { SUFFIXES } from "@/lib/translit/old-script";
 import { normalizeToken } from "@/lib/translit/tokens";
-import { uzCyrillicToLatin } from "@/lib/translit/uzbek";
 
 interface Word {
   id: number;
@@ -23,14 +20,15 @@ interface Word {
 }
 
 export interface Gloss {
+  /** Dictionary entry id; the definition is fetched by it. Null for the site's own glossary. */
+  id: number | null;
   /** Headword as the site writes it (Uzbek Latin). */
   word: string;
   cyrillic: string | null;
   hom: string | null;
   arabic: string | null;
-  /** Definition with **bold** set phrases; null when only the public word list is available. */
+  /** The site's own glossary meaning; dictionary definitions come from /api/lugat. */
   meaning: string | null;
-  page: number | null;
   source: "hasanov" | "glossary";
 }
 
@@ -46,21 +44,6 @@ for (const w of WORDS) {
   if (letters(w.l) < MIN_LETTERS || /[\s-]/.test(w.l)) continue;
   byKey.set(w.l, [...(byKey.get(w.l) ?? []), w]);
 }
-
-const PRIVATE_FILE = process.env.NAVOIY_LUGAT_FILE ?? path.join(process.cwd(), "foydalanish uchun manbalar", "navoiy-lugat", "navoiy-lugat.json");
-const meanings: Map<number, string> = (() => {
-  try {
-    if (!existsSync(PRIVATE_FILE)) return new Map();
-    const rows = JSON.parse(readFileSync(PRIVATE_FILE, "utf8")) as { id: number; meaning: string }[];
-    // The book is in Cyrillic; the site reads in Latin.
-    return new Map(rows.map((r) => [r.id, uzCyrillicToLatin(r.meaning)]));
-  } catch {
-    return new Map();
-  }
-})();
-
-/** True when the private definitions are loaded (local demo); false on the public site. */
-export const hasNavoiyMeanings = () => meanings.size > 0;
 
 /** Old-script spellings attested in the dictionary, for the old-script converter. */
 export const NAVOIY_SPELLINGS: Record<string, string> = Object.fromEntries(
@@ -90,18 +73,8 @@ export function glossFor(token: string): Gloss[] | null {
   const found = lookup(key);
   const own = glossaryLookup(token);
   if (!found && !own) return null;
-  const out: Gloss[] = (found ?? []).map((w) => ({
-    word: w.l,
-    cyrillic: w.c,
-    hom: w.h ?? null,
-    arabic: w.a,
-    meaning: meanings.get(w.id) ?? null,
-    page: w.p,
-    source: "hasanov",
-  }));
-  if (own && !out.some((g) => g.meaning)) {
-    out.push({ word: own.word, cyrillic: null, hom: null, arabic: null, meaning: own.meaning, page: null, source: "glossary" });
-  }
+  const out: Gloss[] = (found ?? []).map((w) => ({ id: w.id, word: w.l, cyrillic: w.c, hom: w.h ?? null, arabic: w.a, meaning: null, source: "hasanov" }));
+  if (own) out.push({ id: null, word: own.word, cyrillic: null, hom: null, arabic: null, meaning: own.meaning, source: "glossary" });
   return out;
 }
 
@@ -129,8 +102,6 @@ export interface NavoiyEntry {
   latin: string;
   hom: string | null;
   arabic: string | null;
-  page: number;
-  meaning: string | null;
 }
 
 const firstLetter = (w: Word) => w.c.toLowerCase()[0];
@@ -149,7 +120,8 @@ export function navoiyByLetter(letter: string): NavoiyEntry[] {
     latin: w.l,
     hom: w.h ?? null,
     arabic: w.a,
-    page: w.p,
-    meaning: meanings.get(w.id) ?? null,
   }));
 }
+
+/** Entry ids under a letter, for fetching their definitions. */
+export const navoiyIdsOfLetter = (letter: string) => WORDS.filter((w) => firstLetter(w) === letter).map((w) => w.id);

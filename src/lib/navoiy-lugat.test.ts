@@ -4,7 +4,7 @@ import { glossFor, NAVOIY_SPELLINGS, navoiyLetters, navoiyWordCount, poemGlosses
 
 describe("Navoiy dictionary", () => {
   it("finds headwords and inflected forms in poem text", () => {
-    expect(glossFor("mardum")?.[0]).toMatchObject({ word: "mardum", arabic: "مردم", page: expect.any(Number) });
+    expect(glossFor("mardum")?.[0]).toMatchObject({ id: expect.any(Number), word: "mardum", arabic: "مردم", meaning: null });
     expect(glossFor("vatan,")?.[0].arabic).toBe("وطن");
     expect(glossFor("Firoqning")).not.toBeNull();
   });
@@ -45,5 +45,15 @@ describe("which poems get an old-script view", () => {
     expect(writtenInArabicScript(poemOf(chuvash.slug))).toBe(false);
     const modern = POETS.find((p) => p.era === "uygonish" && p.died !== null && p.died > 1929 && p.language === "uz")!;
     expect(writtenInArabicScript(poemOf(modern.slug))).toBe(false);
+  });
+});
+
+describe("presentation mode", () => {
+  it("checks the demo code", async () => {
+    process.env.DEMO_CODE = "navoiy-test";
+    const { demoCodeMatches } = await import("@/lib/navoiy-meanings");
+    expect(demoCodeMatches("navoiy-test")).toBe(true);
+    expect(demoCodeMatches(" navoiy-test ")).toBe(true);
+    expect(demoCodeMatches("navoiy")).toBe(false);
   });
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
+import { useMeanings } from "@/components/lugat/meanings";
 import { ExplanationView } from "@/components/reader/workspace";
 import { Icon } from "@/components/icon";
 import { LikeButton, SaveButton } from "@/components/social/buttons";
@@ -23,7 +24,16 @@ function Rich({ text }: { text: string }) {
 }
 
 function GlossCard({ entries, onClose }: { entries: Gloss[]; onClose: () => void }) {
-  const fromHasanov = entries.some((g) => g.source === "hasanov" && g.meaning);
+  const dictionary = entries.filter((g) => g.source === "hasanov");
+  const { meanings } = useMeanings({ ids: dictionary.map((g) => g.id!) });
+  const fromHasanov = dictionary.some((g) => meanings.has(g.id!));
+  const blocks = dictionary.map((g) => ({ ...g, meaning: meanings.get(g.id!) ?? null }));
+  // Without the dictionary's definitions, the site's own glossary still explains the word.
+  const own = entries.find((g) => g.source === "glossary");
+  if (own && !fromHasanov) {
+    if (blocks.length) blocks[0].meaning = own.meaning;
+    else blocks.push(own);
+  }
   return (
     <span
       role="dialog"
@@ -39,7 +49,7 @@ function GlossCard({ entries, onClose }: { entries: Gloss[]; onClose: () => void
           <Icon name="close" size={14} />
         </button>
       </span>
-      {entries.map((g, i) => (
+      {blocks.map((g, i) => (
         <span key={i} className="mt-3 block">
           <span className="flex flex-wrap items-baseline gap-x-2">
             <b className="font-serif text-base text-navy">{g.word}</b>
