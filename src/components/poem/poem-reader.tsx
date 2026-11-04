@@ -23,7 +23,7 @@ function Rich({ text }: { text: string }) {
 }
 
 function GlossCard({ entries, onClose }: { entries: Gloss[]; onClose: () => void }) {
-  const pages = [...new Set(entries.filter((g) => g.source === "hasanov" && g.page).map((g) => g.page))];
+  const fromHasanov = entries.some((g) => g.source === "hasanov" && g.meaning);
   return (
     <span
       role="dialog"
@@ -46,14 +46,10 @@ function GlossCard({ entries, onClose }: { entries: Gloss[]; onClose: () => void
             {g.hom && <span className="text-xs text-ink-3">{g.hom}</span>}
             {g.arabic && <span className="nastaliq text-lg text-ink" dir="rtl" lang="ota">{g.arabic}</span>}
           </span>
-          {g.meaning ? (
-            <span className="mt-1 block"><Rich text={g.meaning} /></span>
-          ) : (
-            g.page && <span className="mt-1 block text-ink-3">Maʼnosi lugʻatning {g.page}-betida.</span>
-          )}
+          {g.meaning && <span className="mt-1 block"><Rich text={g.meaning} /></span>}
         </span>
       ))}
-      {pages.length > 0 && <span className="mt-3 block border-t border-rail pt-2 text-xs text-ink-3">{NAVOIY_LUGAT}, {pages.join(", ")}-bet</span>}
+      {fromHasanov && <span className="mt-3 block border-t border-rail pt-2 text-xs text-ink-3">{NAVOIY_LUGAT}</span>}
     </span>
   );
 }

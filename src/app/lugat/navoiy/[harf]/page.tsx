@@ -43,9 +43,7 @@ export default async function Page({ params }: PageProps<"/lugat/navoiy/[harf]">
                 <span className="text-sm text-ink-3">{e.cyrillic}</span>
                 {e.arabic && <span className="nastaliq text-xl text-ink" dir="rtl" lang="ota">{e.arabic}</span>}
               </div>
-              <p className="self-center text-sm leading-relaxed text-ink-2">
-                {e.meaning ? <Rich text={e.meaning} /> : <span className="text-ink-3">Lugʻatning {e.page}-beti</span>}
-              </p>
+              {e.meaning && <p className="self-center text-sm leading-relaxed text-ink-2"><Rich text={e.meaning} /></p>}
             </li>
           ))}
         </ul>

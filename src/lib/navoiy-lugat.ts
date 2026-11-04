@@ -9,6 +9,7 @@ import words from "@/content/corpus/navoiy-lugat-words.json";
 import { glossaryLookup } from "@/content/glossary";
 import { SUFFIXES } from "@/lib/translit/old-script";
 import { normalizeToken } from "@/lib/translit/tokens";
+import { uzCyrillicToLatin } from "@/lib/translit/uzbek";
 
 interface Word {
   id: number;
@@ -51,7 +52,8 @@ const meanings: Map<number, string> = (() => {
   try {
     if (!existsSync(PRIVATE_FILE)) return new Map();
     const rows = JSON.parse(readFileSync(PRIVATE_FILE, "utf8")) as { id: number; meaning: string }[];
-    return new Map(rows.map((r) => [r.id, r.meaning]));
+    // The book is in Cyrillic; the site reads in Latin.
+    return new Map(rows.map((r) => [r.id, uzCyrillicToLatin(r.meaning)]));
   } catch {
     return new Map();
   }
