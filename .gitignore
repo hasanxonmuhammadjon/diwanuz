@@ -43,3 +43,6 @@ next-env.d.ts
 # local dataset store
 /.data/
 !.env.example
+
+# Licensed sources shared for private use; never publish.
+/foydalanish uchun manbalar/
