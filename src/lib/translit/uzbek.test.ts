@@ -10,6 +10,8 @@ describe("Uzbek Cyrillic to Latin", () => {
 
   it("keeps all-caps words in caps", () => {
     expect(uzCyrillicToLatin("ШАҲАР")).toBe("SHAHAR");
+    expect(uzCyrillicToLatin("БАДОЙИЪ УЛ-БИДОЯ")).toBe("BADOYI' UL-BIDOYA");
+    expect(uzCyrillicToLatin("Я ШАҲ")).toBe("Ya SHAH");
   });
 });
 

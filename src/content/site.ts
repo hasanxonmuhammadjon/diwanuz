@@ -32,14 +32,16 @@ export const NAV = [
       { href: "/iqtiboslar#mavzular", label: "Iqtibos mavzulari" },
     ],
   },
+  { href: "/kitob", label: "Kitoblar", badge: "Yangi" },
   { href: "/lugat", label: "She'riy lug'at" },
-  { href: "/jamoa", label: "Jamoa", badge: "Yangi" },
+  { href: "/jamoa", label: "Jamoa" },
   {
     label: "Loyihalar",
     href: "/loyihalar",
     items: [
       { href: "/loyihalar/yozuv", label: "Yozuv o'girgich" },
       { href: "/oqish", label: "Qo'lyozma o'qish" },
+      { href: "/kitob", label: "Navoiy kutubxonasi" },
       { href: "/lugat/navoiy", label: "Navoiy lug'ati" },
       { href: "/qolyozmalar", label: "Qo'lyozmalar to'plami" },
       { href: "/aruz", label: "Aruz skaneri" },

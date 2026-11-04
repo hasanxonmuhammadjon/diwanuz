@@ -91,6 +91,22 @@ function WorldMenu() {
   );
 }
 
+/** On a phone the header has no room for the sign-in links; they sit at the top of the menu. */
+function MobileAccount({ onNavigate }: { onNavigate: () => void }) {
+  const { user, ready } = useSession();
+  if (!ready || user) return null;
+  return (
+    <>
+      <Link href="/kirish" onClick={onNavigate} className="px-1 py-1.5 text-sm text-[var(--hero-ink)] hover:underline">
+        Kirish
+      </Link>
+      <Link href="/royxat" onClick={onNavigate} className="rounded-md bg-[#f7efe9] px-3 py-1.5 text-sm font-semibold text-[#3b1715] hover:bg-white">
+        Qo'shilish
+      </Link>
+    </>
+  );
+}
+
 function UserMenu() {
   const { user, ready, logout } = useSession();
   const [open, setOpen] = useState(false);
@@ -104,14 +120,14 @@ function UserMenu() {
     return () => document.removeEventListener("click", close);
   }, []);
 
-  if (!ready) return <div className="h-9 w-24" />;
+  if (!ready) return <div className="hidden h-9 w-24 sm:block" />;
   if (!user) {
     return (
       <div className="flex items-center gap-1.5">
         <Link href="/kirish" className="hidden sm:inline-block whitespace-nowrap px-2 py-1.5 text-sm text-[var(--hero-ink)] hover:underline">
           Kirish
         </Link>
-        <Link href="/royxat" className="whitespace-nowrap rounded-md bg-[#f7efe9] px-3 py-1.5 text-sm font-semibold text-[#3b1715] hover:bg-white">
+        <Link href="/royxat" className="hidden sm:inline-block whitespace-nowrap rounded-md bg-[#f7efe9] px-3 py-1.5 text-sm font-semibold text-[#3b1715] hover:bg-white">
           Qo'shilish
         </Link>
       </div>
@@ -186,7 +202,9 @@ export function SiteHeader() {
             <Icon name="search" size={17} />
           </button>
           <WorldMenu />
-          <ThemeToggle />
+          <div className="hidden sm:block">
+            <ThemeToggle />
+          </div>
           <UserMenu />
           <button
             type="button"
@@ -223,6 +241,12 @@ export function SiteHeader() {
       )}
       {mobile && (
         <nav className="min-[1200px]:hidden max-h-[75vh] overflow-auto border-t border-white/15 px-4 py-3" aria-label="Mobil menyu">
+          <div className="flex items-center gap-2 border-b border-white/15 pb-3 sm:hidden">
+            <MobileAccount onNavigate={() => setMobile(false)} />
+            <div className="ml-auto">
+              <ThemeToggle />
+            </div>
+          </div>
           {NAV.map((n) => (
             <div key={n.label} className="py-1">
               <Link href={n.href} onClick={() => setMobile(false)} className="block py-1.5 font-semibold text-[var(--hero-ink)]">

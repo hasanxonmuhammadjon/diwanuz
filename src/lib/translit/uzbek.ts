@@ -23,8 +23,10 @@ export function uzCyrillicToLatin(text: string): string {
       if (mapped === undefined) return ch;
       if (ch === lower || !mapped) return mapped;
       const next = chars[i + 1];
-      // ШАҲАР → SHAHAR, Шаҳар → Shahar.
-      return next && next !== next.toLowerCase() ? mapped.toUpperCase() : mapped[0].toUpperCase() + mapped.slice(1);
+      const upper = (c?: string) => !!c && c !== c.toLowerCase();
+      // ШАҲАР → SHAHAR, Шаҳар → Shahar; a capital ending a capitalised word too: БИДОЯ → BIDOYA.
+      const caps = upper(next) || (!/\p{L}/u.test(next ?? "") && upper(chars[i - 1]));
+      return caps ? mapped.toUpperCase() : mapped[0].toUpperCase() + mapped.slice(1);
     })
     .join("");
 }

@@ -19,6 +19,7 @@ const PATHS: Record<string, React.ReactNode> = {
   scroll: <path d="M7 4h11v13a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-1h11v1a3 3 0 0 0 3 3M7 4a2 2 0 0 0-2 2v10M10 8h5M10 12h5" />,
   user: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5" /></>,
   trash: <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" />,
+  book: <path d="M4 5.5C6.5 4.3 9.5 4.3 12 6c2.5-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.5-1.2-8 .5-2.5-1.7-5.5-1.7-8-.5zM12 6v13.5" />,
   quote: <path d="M9 7c-3 1-5 3.5-5 7v3h6v-6H7c0-1.5 1-3 2-3zM19 7c-3 1-5 3.5-5 7v3h6v-6h-3c0-1.5 1-3 2-3z" />,
   feather: <path d="M20 4c-6 0-11 3-13 8l-2 8 8-2c5-2 8-7 8-13zM5 20l9-9" />,
 };

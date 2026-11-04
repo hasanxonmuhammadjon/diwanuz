@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar";
 import { BaytCard } from "@/components/feed/cards";
+import { Icon } from "@/components/icon";
 import { PageBanner } from "@/components/page-banner";
 import { PoemBrowser } from "@/components/lists/poem-browser";
 import { FollowPoetButton, PoetFollowers } from "@/components/social/buttons";
@@ -56,6 +57,11 @@ export default async function PoetPage({ params }: PageProps<"/shoir/[slug]">) {
           {poet.name !== poet.nameUz && <p className="text-sm text-ink-3" dir={lang?.rtl ? "rtl" : undefined}>{poet.name}</p>}
           <p className="mt-1 text-sm text-gold">{era?.name}</p>
           <div className="mt-3"><FollowPoetButton slug={slug} /></div>
+          {slug === "alisher-navoiy" && (
+            <Link href="/kitob" className="mt-3 flex items-center justify-center gap-2 rounded-full border border-sand px-4 py-2 text-sm text-navy hover:bg-cream-2">
+              <Icon name="book" size={16} /> Asarlari · 20 jild
+            </Link>
+          )}
           <dl className="mt-4 grid grid-cols-2 border-t border-rail pt-3">
             <div><dd className="font-semibold tabular-nums text-navy"><PoetFollowers slug={slug} /></dd><dt className="text-xs text-ink-3">obunachi</dt></div>
             <div><dd className="font-semibold tabular-nums text-navy">{poems.length}</dd><dt className="text-xs text-ink-3">she'r</dt></div>

@@ -13,8 +13,9 @@ import { uzCyrillicToLatin } from "@/lib/translit/uzbek";
 export const DEMO_COOKIE = "td_demo";
 const DEMO_DAYS = 30;
 
-const PRIVATE_FILE = process.env.NAVOIY_LUGAT_FILE ?? path.join(process.cwd(), "foydalanish uchun manbalar", "navoiy-lugat", "navoiy-lugat.json");
-const onPresenterComputer = () => existsSync(PRIVATE_FILE);
+const PRIVATE_FILE = process.env.NAVOIY_LUGAT_FILE ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "foydalanish uchun manbalar", "navoiy-lugat", "navoiy-lugat.json");
+// The private file only ever exists on the presenter's computer, so the build must not trace (and ship) it.
+const onPresenterComputer = () => existsSync(/*turbopackIgnore: true*/ PRIVATE_FILE);
 
 let cache: Map<number, string> | null = null;
 function meanings(): Map<number, string> {
@@ -22,7 +23,7 @@ function meanings(): Map<number, string> {
   let raw: Record<string, string> = {};
   try {
     if (onPresenterComputer()) {
-      const rows = JSON.parse(readFileSync(PRIVATE_FILE, "utf8")) as { id: number; meaning?: string }[];
+      const rows = JSON.parse(readFileSync(/*turbopackIgnore: true*/ PRIVATE_FILE, "utf8")) as { id: number; meaning?: string }[];
       raw = Object.fromEntries(rows.filter((r) => r.meaning).map((r) => [r.id, r.meaning!]));
     } else if (process.env.NAVOIY_LUGAT_KEY) {
       raw = unseal<Record<string, string>>(sealed as Sealed, process.env.NAVOIY_LUGAT_KEY);

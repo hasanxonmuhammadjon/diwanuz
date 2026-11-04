@@ -9,6 +9,7 @@ export const metadata: Metadata = { title: "Loyihalar" };
 const PROJECTS = [
   { href: "/loyihalar/yozuv", icon: "repost", t: "Yozuv o'girgich", d: "Istalgan o'zbekcha matnni kirill, lotin, 2027-yilgi yangi alifbo va eski o'zbek yozuvi o'rtasida o'giradi. Eski yozuv lug'atlar bilan tekshiriladi." },
   { href: "/oqish", icon: "scroll", t: "Qo'lyozma o'qish", d: "Arab yozuvidagi qo'lyozma rasmini yuklang: AI satrlarni topadi, o'qiydi va lotin yozuviga o'giradi. Natijani tuzatib, PAGE XML yoki matn sifatida yuklab olasiz." },
+  { href: "/kitob", icon: "book", t: "Navoiy kutubxonasi", d: "Alisher Navoiyning 20 jildlik «Mukammal asarlar toʻplami» kitob shaklida: mundarija yonda, betdan betga varaqlash, kitob ichida qidiruv, lotin, kirill, yangi alifbo va eski yozuvda." },
   { href: "/lugat/navoiy", icon: "quote", t: "Navoiy lug'ati", d: "" },
   { href: "/aruz", icon: "feather", t: "Aruz skaneri", d: "Baytni hijolarga ajratib, mumtoz vaznini aniqlaydi." },
   { href: "/qolyozmalar", icon: "scroll", t: "Qo'lyozmalar to'plami", d: "Jahon kutubxonalaridan ochiq litsenziyali mumtoz qo'lyozmalar." },
@@ -26,7 +27,7 @@ export default function Page() {
             <span className="text-gold"><Icon name={s.icon} size={26} /></span>
             <h2 className="mt-3 font-serif text-xl">{s.t}</h2>
             <p className="mt-1 text-sm leading-relaxed text-ink-2">
-              {s.d || `Navoiy asarlaridagi ${words} so'z: kirill va lotin yozuvida, eski o'zbek yozuvidagi shakli va lug'atdagi beti bilan.`}
+              {s.d || `Navoiy asarlaridagi ${words} so'z: kirill va lotin yozuvida, eski o'zbek yozuvidagi shakli bilan. She'rlarda so'zni bosib ma'nosini ko'rish mumkin.`}
             </p>
           </Link>
         ))}

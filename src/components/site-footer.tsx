@@ -34,6 +34,7 @@ const COLUMNS = [
     links: [
       { href: "/loyihalar/yozuv", label: "Yozuv o'girgich" },
       { href: "/oqish", label: "Qo'lyozma o'qish" },
+      { href: "/kitob", label: "Navoiy kutubxonasi" },
       { href: "/lugat/navoiy", label: "Navoiy lug'ati" },
       { href: "/qolyozmalar", label: "Qo'lyozmalar" },
       { href: "/aruz", label: "Aruz skaneri" },
