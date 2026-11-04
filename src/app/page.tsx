@@ -2,6 +2,7 @@ import Link from "next/link";
 import { HomeLive, HeroSearch, MyCountry } from "@/components/home-live";
 import { Icon } from "@/components/icon";
 import { Avatar } from "@/components/avatar";
+import { Flag } from "@/components/flag";
 import { activeEras, activeTopics, allCountries, allLines, corpusStats, getPoem, getPoet, POEMS, POETS, poemsOf, seededShuffle, toOldLines } from "@/lib/corpus";
 import { Verse } from "@/components/verse";
 
@@ -73,11 +74,11 @@ export default function Home() {
             <h2 className="section-title">Turkiy davlatlar</h2>
             <Link href="/davlatlar" className="text-sm text-gold hover:underline">Barchasi</Link>
           </div>
-          <ul className="mt-5 grid grid-cols-2 gap-x-6 sm:grid-cols-3">
+          <ul className="mt-5 grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-2">
             {countries.filter((c) => c.kind === "davlat" || c.poems > 0).map((c) => (
               <li key={c.slug} className="border-b border-rail">
-                <Link href={`/davlat/${c.slug}`} className="flex items-baseline justify-between gap-2 py-2.5 text-ink-2 hover:text-navy">
-                  <span>{c.name}</span>
+                <Link href={`/davlat/${c.slug}`} className="flex items-center justify-between gap-2 py-2.5 text-ink-2 hover:text-navy">
+                  <span className="flex min-w-0 items-center gap-2.5"><Flag slug={c.slug} height={16} /><span className="truncate">{c.name}</span></span>
                   <span className="text-xs text-ink-3 tabular-nums">{c.poems}</span>
                 </Link>
               </li>
@@ -117,7 +118,7 @@ export default function Home() {
             <div className="rounded-lg bg-cream-2 p-6">
               <div className="card rotate-[-1deg] p-6 shadow-md">
                 <div className="flex items-center gap-3">
-                  <Avatar name={dayPoet.nameUz} size={38} />
+                  <Avatar name={dayPoet.nameUz} poet={dayPoet.slug} size={38} />
                   <p className="text-sm font-semibold text-navy">{dayPoet.nameUz}</p>
                 </div>
                 <Verse lines={allLines(dayPoem).slice(0, 2)} old={toOldLines(allLines(dayPoem).slice(0, 2), dayPoem.language)} language={dayPoem.language} className="verse mt-3 text-center text-lg leading-loose" />
@@ -141,7 +142,7 @@ export default function Home() {
                 <Link href={`/sher/${p.slug}`} className="font-serif font-bold text-navy hover:underline">{p.title}</Link>
                 <Verse lines={allLines(p).slice(0, 3)} old={toOldLines(allLines(p).slice(0, 3), p.language)} language={p.language} className="verse mt-3 flex-1 space-y-1 text-center text-[0.95rem] leading-relaxed text-ink-2" />
                 <div className="mt-4 flex items-center gap-2 border-t border-rail pt-3 text-xs text-ink-3">
-                  <Avatar name={poet?.nameUz ?? "?"} size={28} />
+                  <Avatar name={poet?.nameUz ?? "?"} poet={p.poet} size={28} />
                   <Link href={`/shoir/${p.poet}`} className="truncate hover:text-navy">{poet?.nameUz}</Link>
                 </div>
               </li>

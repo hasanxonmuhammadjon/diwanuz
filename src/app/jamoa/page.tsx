@@ -24,7 +24,7 @@ export default function CommunityPage() {
           <ul className="mt-3 space-y-3">
             {suggested.map((p) => (
               <li key={p.slug} className="flex items-center gap-2.5">
-                <Avatar name={p.nameUz} size={36} />
+                <Avatar name={p.nameUz} poet={p.slug} size={36} />
                 <Link href={`/shoir/${p.slug}`} className="min-w-0 flex-1 truncate text-sm font-semibold text-navy hover:underline">{p.nameUz}</Link>
                 <FollowPoetButton slug={p.slug} className="!px-2.5 !py-0.5 text-xs" />
               </li>

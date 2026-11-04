@@ -23,7 +23,7 @@ export function BaytCard({ item, follow = true }: { item: BaytItem | (Bayt & { t
   return (
     <article className="card p-5">
       <header className="flex items-center gap-3">
-        <Link href={`/shoir/${item.poet}`} tabIndex={-1} aria-hidden="true"><Avatar name={item.poetName} size={42} /></Link>
+        <Link href={`/shoir/${item.poet}`} tabIndex={-1} aria-hidden="true"><Avatar name={item.poetName} poet={item.poet} size={42} /></Link>
         <div className="min-w-0 flex-1">
           <Link href={`/shoir/${item.poet}`} className="font-semibold text-navy hover:underline">{item.poetName}</Link>
           <p className="truncate text-xs text-ink-3">{getLanguage(item.language)?.name} · {item.poemTitle}</p>

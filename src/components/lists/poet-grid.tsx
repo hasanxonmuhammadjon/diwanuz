@@ -10,7 +10,7 @@ import { foldForSearch } from "@/lib/translit/turkic";
 export function PoetTile({ p }: { p: PoetCard }) {
   return (
     <Link href={`/shoir/${p.slug}`} className="card flex h-full items-center gap-3 p-4 transition-colors hover:border-sand-2">
-      <Avatar name={p.name} size={52} />
+      <Avatar name={p.name} poet={p.slug} size={52} />
       <span className="min-w-0">
         <span className="block font-serif font-bold text-navy leading-snug">{p.name}</span>
         {p.native !== p.name && <span className="block truncate text-xs text-ink-3">{p.native}</span>}

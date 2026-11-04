@@ -67,7 +67,8 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-white/10">
         <p className="mx-auto max-w-[1180px] px-4 py-4 text-xs text-[var(--hero-ink)]/60">
-          She'r matnlari ochiq manbalardan olingan; har bir she'r sahifasida manbasi ko'rsatilgan.
+          She'r matnlari ochiq manbalardan olingan; har bir she'r sahifasida manbasi ko'rsatilgan.{" "}
+          <Link href="/rasmlar" className="underline hover:text-[var(--hero-ink)]">Rasmlar mualliflari</Link>
         </p>
       </div>
     </footer>

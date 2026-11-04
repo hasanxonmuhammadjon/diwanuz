@@ -1,3 +1,5 @@
+import { portraitOf } from "@/lib/portraits";
+
 const TONES = ["#5f2a27", "#7a3b2f", "#976d57", "#51301f", "#8a4b34", "#6b4a3a", "#a4553c", "#4a2a1b"];
 
 function tone(name: string) {
@@ -6,8 +8,22 @@ function tone(name: string) {
   return TONES[h % TONES.length];
 }
 
-/** Monogram in a ring: portraits of most classical poets simply don't exist. */
-export function Avatar({ name, size = 44 }: { name: string; size?: number }) {
+/** A poet's free-licence portrait when one exists, else a monogram in a ring. */
+export function Avatar({ name, poet, size = 44 }: { name: string; poet?: string; size?: number }) {
+  const portrait = portraitOf(poet);
+  if (portrait) {
+    return (
+      <img
+        src={portrait}
+        alt=""
+        width={size}
+        height={size}
+        loading="lazy"
+        className="inline-block shrink-0 rounded-full object-cover object-top ring-2 ring-[#f0ece8]/70"
+        style={{ width: size, height: size }}
+      />
+    );
+  }
   const letter = [...name.replace(/^[^\p{L}]+/u, "")][0]?.toUpperCase() ?? "?";
   return (
     <span

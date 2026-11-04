@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageBanner } from "@/components/page-banner";
+import { Flag } from "@/components/flag";
 import { allCountries } from "@/lib/corpus";
 
 export const metadata: Metadata = { title: "Turkiy davlatlar" };
@@ -10,11 +11,14 @@ function Grid({ items }: { items: ReturnType<typeof allCountries> }) {
     <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((c) => (
         <li key={c.slug}>
-          <Link href={`/davlat/${c.slug}`} className="card block h-full p-5 hover:border-sand-2">
-            <span className="block font-serif text-xl font-bold text-navy">{c.name}</span>
-            <span className="block text-sm text-ink-3">{c.native}</span>
-            <span className="mt-2 block text-xs text-gold">
-              {c.poems > 0 ? `${c.poets} shoir · ${c.poems} she'r` : "To'plam tayyorlanmoqda"}
+          <Link href={`/davlat/${c.slug}`} className="card flex h-full items-start gap-4 p-5 hover:border-sand-2">
+            <span className="mt-1.5"><Flag slug={c.slug} height={24} /></span>
+            <span className="min-w-0">
+              <span className="block font-serif text-xl font-bold text-navy">{c.name}</span>
+              <span className="block text-sm text-ink-3">{c.native}</span>
+              <span className="mt-2 block text-xs text-gold">
+                {c.poems > 0 ? `${c.poets} shoir · ${c.poems} she'r` : "To'plam tayyorlanmoqda"}
+              </span>
             </span>
           </Link>
         </li>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/avatar";
+import { Flag } from "@/components/flag";
 import { Icon } from "@/components/icon";
 import { PoetTile } from "@/components/lists/poet-grid";
 import { setLocale } from "@/components/locale";
@@ -67,7 +68,7 @@ export function HomeLive({ spotlight }: { spotlight: { slug: string; name: strin
           {row.map((p) => (
             <li key={p.slug} className="text-center">
               <Link href={`/shoir/${p.slug}`} className="block">
-                <Avatar name={p.name} size={72} />
+                <Avatar name={p.name} poet={p.slug} size={72} />
                 <p className="mt-2 text-sm font-semibold leading-snug text-navy">{p.name}</p>
               </Link>
               <p className="mt-0.5 text-xs text-ink-3"><PoetFollowers slug={p.slug} /> obunachi</p>
@@ -131,7 +132,8 @@ export function MyCountry() {
                 } catch {
                   // Private mode: stay in the current language.
                 }
-              }} className="rounded-full border border-sand px-3 py-1 text-sm text-ink-2 hover:border-sand-2 hover:text-navy">
+              }} className="inline-flex items-center gap-2 rounded-full border border-sand px-3 py-1 text-sm text-ink-2 hover:border-sand-2 hover:text-navy">
+                <Flag slug={c.slug} height={14} />
                 {c.native}
               </button>
             ))}
@@ -145,7 +147,7 @@ export function MyCountry() {
     <section className="border-b border-rail px-4 py-8">
       <div className="mx-auto max-w-[1180px]">
         <div className="flex items-center justify-between">
-          <h2 className="section-title">{country.name} shoirlari</h2>
+          <h2 className="section-title"><Flag slug={country.slug} height={20} />{country.name} shoirlari</h2>
           <Link href={`/davlat/${country.slug}`} className="text-sm text-gold hover:underline">Barchasi</Link>
         </div>
         {poets.length === 0 ? (

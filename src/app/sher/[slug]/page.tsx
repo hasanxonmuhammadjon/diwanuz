@@ -72,7 +72,7 @@ export default async function PoemPage({ params }: PageProps<"/sher/[slug]">) {
         <aside className="space-y-5">
           <div className="card p-6 text-center">
             <Link href={`/shoir/${poet.slug}`}>
-              <Avatar name={poet.nameUz} size={72} />
+              <Avatar name={poet.nameUz} poet={poet.slug} size={72} />
               <p className="mt-2 font-serif text-xl font-bold text-navy">{poet.nameUz}</p>
             </Link>
             <p className="text-sm text-ink-3">{lang?.name}{lifespan(poet) && ` · ${lifespan(poet)}`}</p>

@@ -1,12 +1,16 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 export function PageBanner({
   title,
   subtitle,
+  lead,
   crumbs = [],
 }: {
   title: string;
   subtitle?: string;
+  /** Shown before the title, e.g. a country flag. */
+  lead?: ReactNode;
   crumbs?: { href?: string; label: string }[];
 }) {
   return (
@@ -22,7 +26,7 @@ export function PageBanner({
             ))}
           </nav>
         )}
-        <h1 className="mt-1 font-serif text-3xl sm:text-4xl !text-[var(--hero-ink)]">{title}</h1>
+        <h1 className="mt-1 flex items-center gap-3 font-serif text-3xl sm:text-4xl !text-[var(--hero-ink)]">{lead}{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-[var(--hero-ink)]/80">{subtitle}</p>}
       </div>
     </div>

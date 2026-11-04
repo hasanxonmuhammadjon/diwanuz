@@ -7,6 +7,7 @@ import { PageBanner } from "@/components/page-banner";
 import { PoemBrowser } from "@/components/lists/poem-browser";
 import { FollowPoetButton, PoetFollowers } from "@/components/social/buttons";
 import { baytOf, getPoet, lifespan, poemRow, poemsOf, POETS, seededShuffle } from "@/lib/corpus";
+import { portraitOf } from "@/lib/portraits";
 import { getEra, getLanguage } from "@/content/taxonomy";
 
 // Every path is prerendered from generateStaticParams, so there is no slow first load to stream around.
@@ -49,7 +50,8 @@ export default async function PoetPage({ params }: PageProps<"/shoir/[slug]">) {
           <PoemBrowser initial={poems.slice(0, 20).map(poemRow)} total={poems.length} initialHasMore={poems.length > 20} filter={{ shoir: slug }} />
         </div>
         <aside className="card order-1 h-fit p-6 text-center lg:order-2">
-          <Avatar name={poet.nameUz} size={96} />
+          <Avatar name={poet.nameUz} poet={poet.slug} size={96} />
+          {portraitOf(poet.slug) && <Link href={`/rasmlar#${poet.slug}`} className="mt-1 block text-[11px] text-ink-3 hover:underline">Rasm haqida</Link>}
           <h2 className="mt-3 font-serif text-2xl">{poet.nameUz}</h2>
           {poet.name !== poet.nameUz && <p className="text-sm text-ink-3" dir={lang?.rtl ? "rtl" : undefined}>{poet.name}</p>}
           <p className="mt-1 text-sm text-gold">{era?.name}</p>

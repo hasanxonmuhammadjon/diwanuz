@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Flag } from "@/components/flag";
 import { PageBanner } from "@/components/page-banner";
 import { PoetGrid } from "@/components/lists/poet-grid";
 import { PoemBrowser } from "@/components/lists/poem-browser";
@@ -28,6 +29,7 @@ export default async function Page({ params }: PageProps<"/davlat/[slug]">) {
     <>
       <PageBanner
         title={`${country.name} she'riyati`}
+        lead={<Flag slug={country.slug} height={28} />}
         subtitle={`${country.native} · ${country.languages.map((l) => getLanguage(l)?.name).join(", ")}`}
         crumbs={[{ href: "/davlatlar", label: "Davlatlar" }, { label: country.name }]}
       />
