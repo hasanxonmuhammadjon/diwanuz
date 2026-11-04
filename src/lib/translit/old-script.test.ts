@@ -45,6 +45,13 @@ describe("regressions from reader reports", () => {
     expect(uz("zor-u")).toBe("زار و");
   });
 
+  it("writes the long i of -iy with one ya", () => {
+    expect(uz("Ogahiy")).toBe("آگهی");
+    expect(uz("iymon")).toBe("ایمان");
+    // After a vowel the ya also carries the hamza: Atoiy is A-to-iy.
+    expect(uz("Atoiy")).toBe("اتایی");
+  });
+
   it("reads n + g' as two letters", () => {
     expect(uz("yamong'a")).toBe("یمانغه");
   });

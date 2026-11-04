@@ -77,6 +77,13 @@ function byRules(word: string, lang: string, medial = false): string {
       wroteAny = true;
       continue;
     }
+    // Latin iy after a consonant and before a consonant or the end is one long ī: Ogahiy, iymon.
+    if (uzbek && c === "i" && next === "y" && (i === 0 || !isVowel(word[i - 1])) && (i + 2 >= word.length || !isVowel(word[i + 2]))) {
+      out += vowel("i", !wroteAny ? "initial" : "medial", lang);
+      i += 2;
+      wroteAny = true;
+      continue;
+    }
     if (uzbek && c === "g" && next === "'") { out += "غ"; i += 2; wroteAny = true; continue; }
     if (uzbek && c === "s" && next === "h") { out += "ش"; i += 2; wroteAny = true; continue; }
     if (uzbek && c === "c" && next === "h") { out += "چ"; i += 2; wroteAny = true; continue; }
