@@ -68,18 +68,24 @@ function Word({ word, view, glosses, open, onOpen }: { word: string; view: View;
   const shown = view === "kirill" ? latinToCyrillic(word) : view === "yangi" ? toNewAlphabet(word) : word;
   const entries = glosses?.[normalizeToken(word)];
   if (!entries) return <>{shown}</>;
+  // Punctuation stays outside the underline: devonavor, → devonavor + ","
+  const [, lead, core, trail] = shown.match(/^([^\p{L}]*)(.*?)([^\p{L}']*)$/u) ?? ["", "", shown, ""];
   return (
+    <>
+    {lead}
     <span className="relative inline-block">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => onOpen(!open)}
-        className={`cursor-pointer border-b border-dashed leading-[inherit] transition-colors ${open ? "border-gold text-navy" : "border-sand-2 hover:border-gold"}`}
+        className={`cursor-pointer underline decoration-dashed decoration-1 underline-offset-[0.35em] transition-colors ${open ? "text-navy decoration-gold" : "decoration-sand-2 hover:decoration-gold"}`}
       >
-        {shown}
+        {core}
       </button>
       {open && <GlossCard entries={entries} onClose={() => onOpen(false)} />}
     </span>
+    {trail}
+    </>
   );
 }
 
@@ -223,11 +229,10 @@ export function PoemReader({
       </div>
       <ol className="mt-8 space-y-9">
         {stanzas.map((st, i) => {
-          const couplet = st.length === 2;
           return (
             <li key={i} id={`b${i}`} className="text-center">
               <div
-                className={`${view === "eski" ? "nastaliq" : "verse leading-[2.1]"} ${couplet ? "text-[1.15rem] md:grid md:grid-cols-2 md:gap-x-8 lg:text-[1.2rem]" : "text-[1.3rem] sm:text-[1.4rem]"}`}
+                className={`${view === "eski" ? "nastaliq" : "verse leading-[1.9]"} text-[1.25rem] sm:text-[1.35rem]`}
                 dir={verseRtl ? "rtl" : undefined}
               >
                 {st.map((l, k) => (
