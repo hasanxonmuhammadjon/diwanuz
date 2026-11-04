@@ -11,7 +11,8 @@
     "precompute": "node --env-file-if-exists=.env.local scripts/precompute.ts",
     "corpus:import": "node scripts/import-corpus.mjs",
     "old:lexicon": "python3 -I scripts/build-old-lexicon.py",
-    "old:review": "node scripts/export-old-review.ts"
+    "old:review": "node scripts/export-old-review.ts",
+    "lugat:import": "node scripts/import-navoiy-lugat.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.14",

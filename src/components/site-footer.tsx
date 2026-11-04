@@ -30,9 +30,11 @@ const COLUMNS = [
     ],
   },
   {
-    title: "Xizmatlar",
+    title: "Loyihalar",
     links: [
+      { href: "/loyihalar/yozuv", label: "Yozuv o'girgich" },
       { href: "/oqish", label: "Qo'lyozma o'qish" },
+      { href: "/lugat/navoiy", label: "Navoiy lug'ati" },
       { href: "/qolyozmalar", label: "Qo'lyozmalar" },
       { href: "/aruz", label: "Aruz skaneri" },
       { href: "/dataset", label: "Ochiq dataset" },

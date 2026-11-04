@@ -1,42 +1,95 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { ExplanationView } from "@/components/reader/workspace";
 import { Icon } from "@/components/icon";
 import { LikeButton, SaveButton } from "@/components/social/buttons";
-import { glossaryLookup } from "@/content/glossary";
 import type { Explanation } from "@/lib/reading";
-import { useOldScript } from "@/components/reader-prefs";
+import type { Gloss } from "@/lib/navoiy-lugat";
 import { latinToCyrillic } from "@/lib/translit/cyrillic";
+import { normalizeToken } from "@/lib/translit/tokens";
 import { toLatin } from "@/lib/translit/turkic";
+import { toNewAlphabet } from "@/lib/translit/uzbek";
 
 type Script = "latin" | "cyrillic" | "arabic";
-type View = "asl" | "lotin" | "kirill" | "eski";
+type View = "asl" | "lotin" | "kirill" | "yangi" | "eski";
+type Glosses = Record<string, Gloss[]>;
 
-function Word({ word, view, gloss }: { word: string; view: View; gloss: boolean }) {
-  const shown = view === "kirill" ? latinToCyrillic(word) : word;
-  const hit = gloss ? glossaryLookup(word) : null;
-  if (!hit) return <>{shown}</>;
+const NAVOIY_LUGAT = "B. Hasanov, «Navoiy asarlari uchun qisqacha lug'at» (1993)";
+
+/** Renders **bold** set phrases of a dictionary definition. */
+function Rich({ text }: { text: string }) {
+  return <>{text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : <Fragment key={i}>{part}</Fragment>))}</>;
+}
+
+function GlossCard({ entries, onClose }: { entries: Gloss[]; onClose: () => void }) {
+  const pages = [...new Set(entries.filter((g) => g.source === "hasanov" && g.page).map((g) => g.page))];
   return (
-    <span tabIndex={0} className="group relative cursor-help rounded-sm bg-cream-3/70 px-0.5">
-      {shown}
-      <span
-        role="tooltip"
-        className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden w-56 -translate-x-1/2 rounded-lg bg-[#3b1715] px-3 py-2 font-sans text-xs leading-snug text-[#fff8f3] shadow-lg group-hover:block group-focus:block"
-      >
-        <b>{hit.word}</b> — {hit.meaning}
+    <span
+      role="dialog"
+      aria-label="Lug'at"
+      className="absolute left-1/2 top-full z-20 mt-2 block w-72 -translate-x-1/2 cursor-auto rounded-xl border border-sand bg-paper p-4 text-left font-sans text-sm leading-snug text-ink-2 shadow-lg"
+    >
+      <span className="flex items-center justify-between gap-2 border-b border-rail pb-2">
+        <span className="flex items-center gap-1.5 font-semibold text-navy">
+          <Icon name="quote" size={15} />
+          Lug'at
+        </span>
+        <button type="button" onClick={onClose} aria-label="Yopish" className="grid h-7 w-7 place-items-center rounded-full bg-cream-3 text-ink-3 hover:text-navy">
+          <Icon name="close" size={14} />
+        </button>
       </span>
+      {entries.map((g, i) => (
+        <span key={i} className="mt-3 block">
+          <span className="flex flex-wrap items-baseline gap-x-2">
+            <b className="font-serif text-base text-navy">{g.word}</b>
+            {g.hom && <span className="text-xs text-ink-3">{g.hom}</span>}
+            {g.arabic && <span className="nastaliq text-lg text-ink" dir="rtl" lang="ota">{g.arabic}</span>}
+          </span>
+          {g.meaning ? (
+            <span className="mt-1 block"><Rich text={g.meaning} /></span>
+          ) : (
+            g.page && <span className="mt-1 block text-ink-3">Maʼnosi lugʻatning {g.page}-betida.</span>
+          )}
+        </span>
+      ))}
+      {pages.length > 0 && <span className="mt-3 block border-t border-rail pt-2 text-xs text-ink-3">{NAVOIY_LUGAT}, {pages.join(", ")}-bet</span>}
     </span>
   );
 }
 
-function Line({ text, old, view, script, gloss }: { text: string; old: string; view: View; script: Script; gloss: boolean }) {
+function Word({ word, view, glosses, open, onOpen }: { word: string; view: View; glosses: Glosses | null; open: boolean; onOpen: (open: boolean) => void }) {
+  const shown = view === "kirill" ? latinToCyrillic(word) : view === "yangi" ? toNewAlphabet(word) : word;
+  const entries = glosses?.[normalizeToken(word)];
+  if (!entries) return <>{shown}</>;
+  return (
+    <span className="relative inline-block">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => onOpen(!open)}
+        className={`cursor-pointer border-b border-dashed leading-[inherit] transition-colors ${open ? "border-gold text-navy" : "border-sand-2 hover:border-gold"}`}
+      >
+        {shown}
+      </button>
+      {open && <GlossCard entries={entries} onClose={() => onOpen(false)} />}
+    </span>
+  );
+}
+
+function Line({ id, text, old, view, script, glosses, openId, setOpenId }: {
+  id: string; text: string; old: string; view: View; script: Script; glosses: Glosses | null; openId: string | null; setOpenId: (id: string | null) => void;
+}) {
   if (view === "eski") return <p>{old}</p>;
   const value = view === "lotin" ? toLatin(text, script) : text;
   return (
     <p>
       {value.split(/(\s+)/).map((part, i) =>
-        /^\s*$/.test(part) ? <Fragment key={i}>{part}</Fragment> : <Word key={i} word={part} view={view} gloss={gloss} />,
+        /^\s*$/.test(part) ? (
+          <Fragment key={i}>{part}</Fragment>
+        ) : (
+          <Word key={i} word={part} view={view} glosses={glosses} open={openId === `${id}:${i}`} onOpen={(o) => setOpenId(o ? `${id}:${i}` : null)} />
+        ),
       )}
     </p>
   );
@@ -80,6 +133,7 @@ export function PoemReader({
   slug,
   stanzas,
   oldStanzas,
+  glosses,
   poet,
   language,
   script,
@@ -87,30 +141,45 @@ export function PoemReader({
 }: {
   slug: string;
   stanzas: string[][];
-  oldStanzas: string[][];
+  /** Old-script lines; null when the poem was not first written in the Arabic script. */
+  oldStanzas: string[][] | null;
+  glosses: Glosses;
   poet: string;
   language: string;
   script: Script;
   rtl: boolean;
 }) {
-  const [picked, setPicked] = useState<View>("asl");
-  const [old, setOld] = useOldScript();
+  const [view, setView] = useState<View>("asl");
   const [plain, setPlain] = useState(false);
-  const view: View = old ? "eski" : picked;
-  const setView = (v: View) => {
-    setOld(v === "eski");
-    if (v !== "eski") setPicked(v);
-  };
+  const [openId, setOpenId] = useState<string | null>(null);
   const canKirill = language === "uz";
+  const canNew = language === "uz";
   const canLatin = script !== "latin";
-  const gloss = language === "uz" && !plain && view !== "eski";
+  const hasGlosses = Object.keys(glosses).length > 0;
+  const shownGlosses = hasGlosses && !plain && view !== "eski" ? glosses : null;
   const verseRtl = (rtl && view === "asl") || view === "eski";
+
+  // One card at a time; Escape or a click elsewhere closes it.
+  useEffect(() => {
+    if (!openId) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenId(null);
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as HTMLElement;
+      if (!t.closest("[role=dialog]") && !t.closest("button[aria-expanded]")) setOpenId(null);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [openId]);
 
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2 border-b border-rail pb-3">
         {(
-          <div className="flex rounded-md border border-sand p-0.5 text-sm" role="group" aria-label="Yozuv">
+          <div className="flex flex-wrap rounded-md border border-sand p-0.5 text-sm" role="group" aria-label="Yozuv">
             <button type="button" aria-pressed={view === "asl"} onClick={() => setView("asl")} className={`rounded px-3 py-1 ${view === "asl" ? "bg-cream-3 text-navy" : "text-ink-3"}`}>
               Asl yozuv
             </button>
@@ -124,19 +193,26 @@ export function PoemReader({
                 Кирилл
               </button>
             )}
-            {script !== "arabic" && (
+            {canNew && (
+              <button type="button" aria-pressed={view === "yangi"} onClick={() => setView("yangi")} title="2027-yildan amal qiladigan lotin alifbosi" className={`rounded px-3 py-1 ${view === "yangi" ? "bg-cream-3 text-navy" : "text-ink-3"}`}>
+                Yangi alifbo
+              </button>
+            )}
+            {oldStanzas && (
               <button type="button" aria-pressed={view === "eski"} onClick={() => setView("eski")} className={`rounded px-3 py-1 ${view === "eski" ? "bg-cream-3 text-navy" : "text-ink-3"}`}>
                 Eski yozuv
               </button>
             )}
           </div>
         )}
-        {language === "uz" && (
+        {hasGlosses && view !== "eski" && (
           <button type="button" aria-pressed={!plain} onClick={() => setPlain((p) => !p)} className="rounded-full border border-sand px-3 py-1 text-sm text-ink-2 hover:bg-cream-2">
             {plain ? "Lug'atni yoqish" : "Lug'atni o'chirish"}
           </button>
         )}
         {view === "lotin" && <p className="text-xs text-ink-3">Avtomatik transliteratsiya.</p>}
+        {view === "yangi" && <p className="text-xs text-ink-3">2026-yil 21-oktyabrdagi qonun bilan tasdiqlangan alifbo: Ö, Ğ, Ş, Ç.</p>}
+        {hasGlosses && !plain && view !== "eski" && <p className="text-xs text-ink-3">Chizilgan soʻzni bosing — maʼnosi chiqadi.</p>}
         {view === "eski" && <p className="text-xs text-ink-3">Lug'atlar va imlo qoidalari asosida hozirgi matndan tiklangan; qo'lyozmadagi asl imlodan farq qilishi mumkin.</p>}
       </div>
       <ol className="mt-8 space-y-9">
@@ -149,7 +225,7 @@ export function PoemReader({
                 dir={verseRtl ? "rtl" : undefined}
               >
                 {st.map((l, k) => (
-                  <Line key={k} text={l} old={oldStanzas[i][k]} view={view} script={script} gloss={gloss} />
+                  <Line key={k} id={`${i}.${k}`} text={l} old={oldStanzas?.[i][k] ?? l} view={view} script={script} glosses={shownGlosses} openId={openId} setOpenId={setOpenId} />
                 ))}
               </div>
               <div className="mt-1.5 flex items-center justify-center gap-0.5 opacity-70 transition-opacity hover:opacity-100 focus-within:opacity-100">

@@ -35,10 +35,12 @@ export const NAV = [
   { href: "/lugat", label: "She'riy lug'at" },
   { href: "/jamoa", label: "Jamoa", badge: "Yangi" },
   {
-    label: "Xizmatlar",
-    href: "/xizmatlar",
+    label: "Loyihalar",
+    href: "/loyihalar",
     items: [
+      { href: "/loyihalar/yozuv", label: "Yozuv o'girgich" },
       { href: "/oqish", label: "Qo'lyozma o'qish" },
+      { href: "/lugat/navoiy", label: "Navoiy lug'ati" },
       { href: "/qolyozmalar", label: "Qo'lyozmalar to'plami" },
       { href: "/aruz", label: "Aruz skaneri" },
       { href: "/dataset", label: "Ochiq dataset" },

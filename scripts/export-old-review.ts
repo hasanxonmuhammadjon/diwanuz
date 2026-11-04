@@ -10,7 +10,21 @@ import { lineToOldScript } from "../src/lib/translit/old-script.ts";
 const root = path.resolve(import.meta.dirname, "..");
 const read = (f: string) => JSON.parse(readFileSync(path.join(root, f), "utf8"));
 const corpus = read("src/content/corpus/index.json");
-const { uz: lexicon, sources } = read("src/content/corpus/old-lexicon.json");
+const { uz: baseLexicon, sources: baseSources } = read("src/content/corpus/old-lexicon.json");
+const overrides: Record<string, string> = read("src/content/corpus/old-overrides.json");
+
+// The same order as the site (src/lib/corpus.ts): etymological dictionaries, the Navoiy dictionary,
+// then reviewed fixes. Only unambiguous, confirmed spellings of 4+ letters come from the Navoiy dictionary.
+const navoiy: Record<string, string[]> = {};
+for (const w of read("src/content/corpus/navoiy-lugat-words.json") as { l: string; a: string | null; ok?: number }[]) {
+  if (!w.ok || !w.a || w.l.replace(/'/g, "").length < 4 || /[\s-]/.test(w.l)) continue;
+  (navoiy[w.l] ??= []).push(w.a.split(" / ")[0]);
+}
+const navoiySpellings = Object.fromEntries(Object.entries(navoiy).filter(([, forms]) => new Set(forms).size === 1).map(([k, forms]) => [k, forms[0]]));
+const lexicon: Record<string, string> = { ...baseLexicon, ...navoiySpellings, ...overrides };
+const sources: Record<string, string> = { ...baseSources };
+for (const k of Object.keys(navoiySpellings)) sources[k] = "Navoiy lug'ati (B. Hasanov, 1993)";
+for (const k of Object.keys(overrides)) sources[k] = "qo'lda ko'rib chiqilgan";
 
 const counts = new Map<string, { n: number; example: string }>();
 for (const poem of corpus.poems) {

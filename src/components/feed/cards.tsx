@@ -13,8 +13,8 @@ import type { Bayt } from "@/lib/corpus";
 import type { BaytItem, CommentItem, FeedItem, PostItem } from "@/lib/social";
 import { timeAgo } from "./time";
 
-function BaytLines({ b, large = false }: { b: Pick<Bayt, "lines" | "oldLines" | "language">; large?: boolean }) {
-  return <Verse lines={b.lines} old={b.oldLines} language={b.language} className={`verse text-center leading-loose ${large ? "text-xl" : "text-lg"}`} />;
+function BaytLines({ b, large = false }: { b: Pick<Bayt, "lines" | "language">; large?: boolean }) {
+  return <Verse lines={b.lines} language={b.language} className={`verse text-center leading-loose ${large ? "text-xl" : "text-lg"}`} />;
 }
 
 /** A poet's bayt in the feed: followed poets speak through these. */

@@ -1,4 +1,4 @@
-// Reader preferences that apply across the whole site: old script and home country.
+// Reader preferences that apply across the whole site: the home country.
 // Kept in localStorage; a signed-in reader's country also lives on their account.
 
 import { useSyncExternalStore } from "react";
@@ -28,11 +28,6 @@ const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
-
-export function useOldScript(): [boolean, (on: boolean) => void] {
-  const on = useSyncExternalStore(subscribe, () => get("oldScript") === "1", () => false);
-  return [on, (next) => write("oldScript", next ? "1" : null)];
-}
 
 export function useCountry(): [string | null, (slug: string) => void] {
   const value = useSyncExternalStore(subscribe, () => get("country"), () => null);

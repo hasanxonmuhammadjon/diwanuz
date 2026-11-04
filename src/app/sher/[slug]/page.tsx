@@ -7,7 +7,8 @@ import { PageBanner } from "@/components/page-banner";
 import { PoemActions, PoemReader } from "@/components/poem/poem-reader";
 import { FollowPoetButton, PoetFollowers, ShareButton } from "@/components/social/buttons";
 import { metersForGenre, scanPoem } from "@/lib/aruz/scan";
-import { allLines, getPoem, getPoet, lifespan, meterOf, POEMS, poemsOf, toOldLines } from "@/lib/corpus";
+import { allLines, getPoem, getPoet, lifespan, meterOf, POEMS, poemsOf, toOldLines, writtenInArabicScript } from "@/lib/corpus";
+import { poemGlosses } from "@/lib/navoiy-lugat";
 import { getEra, getLanguage, getTopic } from "@/content/taxonomy";
 
 // Every path is prerendered from generateStaticParams, so there is no slow first load to stream around.
@@ -57,7 +58,12 @@ export default async function PoemPage({ params }: PageProps<"/sher/[slug]">) {
               <ShareButton path={`/sher/${slug}`} />
             </span>
           </div>
-          <PoemReader slug={slug} stanzas={poem.stanzas} oldStanzas={poem.stanzas.map((st) => toOldLines(st, poem.language))} poet={poet.nameUz} language={poem.language} script={lang?.script ?? "latin"} rtl={!!lang?.rtl} />
+          <PoemReader
+            slug={slug}
+            stanzas={poem.stanzas}
+            oldStanzas={writtenInArabicScript(poem) ? poem.stanzas.map((st) => toOldLines(st, poem.language)) : null}
+            glosses={poem.language === "uz" ? poemGlosses(allLines(poem)) : {}}
+            poet={poet.nameUz} language={poem.language} script={lang?.script ?? "latin"} rtl={!!lang?.rtl} />
           {poem.truncated && <p className="mt-8 text-center text-sm text-ink-3">She'rning boshlang'ich qismi keltirilgan.</p>}
           <p className="mt-10 border-t border-rail pt-4 text-xs text-ink-3">
             <a href={poem.sourceUrl} target="_blank" rel="noreferrer" className="underline">Manba</a>

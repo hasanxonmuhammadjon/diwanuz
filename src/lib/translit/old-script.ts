@@ -30,7 +30,7 @@ const CLASSICAL: Record<string, string> = {
   shams: "شمس", qamar: "قمر", gavhar: "گوهر", dur: "در", javohir: "جواهر", tufrog: "توفراق", "tufrog'": "توفراغ", sipoh: "سپاه", lashkar: "لشکر", ozod: "آزاد", vafodor: "وفادار",
 };
 
-const SUFFIXES = ["larning", "lardin", "lardan", "larga", "lar", "ning", "dan", "din", "dur", "durur", "g'a", "ga", "qa", "ka", "ni", "da", "ing", "im", "ung", "um", "i", "ng", "m", "u", "yu", "kim", "ki"].sort((a, b) => b.length - a.length);
+export const SUFFIXES = ["larning", "lardin", "lardan", "larga", "lar", "ning", "dan", "din", "dur", "durur", "g'a", "ga", "qa", "ka", "ni", "da", "ing", "im", "ung", "um", "i", "ng", "m", "u", "yu", "kim", "ki"].sort((a, b) => b.length - a.length);
 
 const CONSONANTS: Record<string, string> = {
   b: "ب", c: "ج", d: "د", f: "ف", g: "گ", h: "ه", j: "ج", k: "ک", l: "ل", m: "م", n: "ن", p: "پ", q: "ق", r: "ر", s: "س",

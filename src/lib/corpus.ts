@@ -3,8 +3,10 @@
 
 import data from "@/content/corpus/index.json";
 import oldLexicon from "@/content/corpus/old-lexicon.json";
+import oldOverrides from "@/content/corpus/old-overrides.json";
 import { COUNTRIES, ERAS, LANGUAGES, TOPICS, getLanguage, type Country } from "@/content/taxonomy";
 import { metersForGenre, scanPoem } from "@/lib/aruz/scan";
+import { NAVOIY_SPELLINGS } from "@/lib/navoiy-lugat";
 import { lineToOldScript, type OldLexicon } from "@/lib/translit/old-script";
 import { countSyllables, foldForSearch } from "@/lib/translit/turkic";
 
@@ -58,13 +60,30 @@ export const poemsOf = (poetSlug: string) => poemsByPoet.get(poetSlug) ?? [];
 export const allLines = (p: Poem) => p.stanzas.flat();
 export const bayts = (p: Poem) => allLines(p).length;
 
+// Uzbek spellings: etymological dictionaries, then the printed Navoiy dictionary, then reviewed fixes.
 const LEXICONS: Record<string, OldLexicon> = {
-  uz: oldLexicon.uz,
+  uz: { ...oldLexicon.uz, ...NAVOIY_SPELLINGS, ...oldOverrides },
   tr: oldLexicon.ota,
   az: oldLexicon.ota,
   gag: oldLexicon.ota,
   crh: oldLexicon.ota,
 };
+
+// Literary languages written in the Arabic script until the 1920s reforms. Chuvash and Yakut never were.
+const ARABIC_SCRIPT_PAST = new Set(["uz", "tr", "az", "kk", "ky", "tk", "tt", "ba", "crh", "kaa", "gag"]);
+const CLASSICAL_ERAS = new Set(["qadimgi", "ortaasr", "mumtoz", "xvii-xviii", "xix"]);
+const SCRIPT_REFORM = 1929;
+
+/**
+ * Whether a poem was first written in the Arabic script, so an old-script view shows its original
+ * form rather than dressing a modern poem in a script it never had.
+ */
+export function writtenInArabicScript(p: Poem): boolean {
+  const poet = getPoet(p.poet);
+  if (!poet || !ARABIC_SCRIPT_PAST.has(p.language) || getLanguage(p.language)?.script === "arabic") return false;
+  if (CLASSICAL_ERAS.has(poet.era)) return true;
+  return poet.era === "uygonish" && poet.died !== null && poet.died <= SCRIPT_REFORM;
+}
 
 /** Lines in the old script, using the dictionary lexicon that only the server holds. */
 export function toOldLines(lines: string[], language: string): string[] {
@@ -207,7 +226,6 @@ export interface PoemRow {
   meter: string | null;
   bayts: number;
   preview: string[];
-  oldPreview: string[];
   rtl: boolean;
 }
 
@@ -224,7 +242,6 @@ export function poemRow(p: Poem): PoemRow {
     meter: meterOf(p)?.name ?? null,
     bayts: allLines(p).length,
     preview: allLines(p).slice(0, 2),
-    oldPreview: toOldLines(allLines(p).slice(0, 2), p.language),
     rtl: !!lang?.rtl,
   };
 }
@@ -291,7 +308,6 @@ export interface Bayt {
   language: string;
   rtl: boolean;
   lines: string[];
-  oldLines: string[];
 }
 
 export function baytOf(p: Poem, index: number): Bayt | null {
@@ -307,7 +323,6 @@ export function baytOf(p: Poem, index: number): Bayt | null {
     language: p.language,
     rtl: !!lang?.rtl,
     lines: lines.slice(0, 4),
-    oldLines: toOldLines(lines.slice(0, 4), p.language),
   };
 }
 

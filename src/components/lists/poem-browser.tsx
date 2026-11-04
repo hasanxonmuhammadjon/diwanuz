@@ -76,7 +76,7 @@ export function PoemBrowser({
                 {r.meter && <span>· {r.meter}</span>}
               </p>
             </div>
-            <Verse lines={r.preview} old={r.oldPreview} language={r.language} className="verse mt-1 text-[0.98rem] leading-relaxed text-ink-2" />
+            <Verse lines={r.preview} language={r.language} className="verse mt-1 text-[0.98rem] leading-relaxed text-ink-2" />
             <p className="mt-1.5 text-xs text-ink-3">
               <Link href={`/shoir/${r.poet}`} className="hover:text-navy">{r.poetName}</Link> · {r.languageName}
             </p>

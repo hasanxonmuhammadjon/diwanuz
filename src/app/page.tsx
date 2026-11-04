@@ -3,7 +3,7 @@ import { HomeLive, HeroSearch, MyCountry } from "@/components/home-live";
 import { Icon } from "@/components/icon";
 import { Avatar } from "@/components/avatar";
 import { Flag } from "@/components/flag";
-import { activeEras, activeTopics, allCountries, allLines, corpusStats, getPoem, getPoet, POEMS, POETS, poemsOf, seededShuffle, toOldLines } from "@/lib/corpus";
+import { activeEras, activeTopics, allCountries, allLines, corpusStats, getPoem, getPoet, POEMS, POETS, poemsOf, seededShuffle } from "@/lib/corpus";
 import { Verse } from "@/components/verse";
 
 const FEATURED_POETS = ["alisher-navoiy", "zahiriddin-muhammad-bobur", "boborahim-mashrab", "abai-qunanbaiuly", "yunus-emre", "mehemmed-fuzuli", "magtymguly-pyragy", "gabdulla-tukay"];
@@ -121,7 +121,7 @@ export default function Home() {
                   <Avatar name={dayPoet.nameUz} poet={dayPoet.slug} size={38} />
                   <p className="text-sm font-semibold text-navy">{dayPoet.nameUz}</p>
                 </div>
-                <Verse lines={allLines(dayPoem).slice(0, 2)} old={toOldLines(allLines(dayPoem).slice(0, 2), dayPoem.language)} language={dayPoem.language} className="verse mt-3 text-center text-lg leading-loose" />
+                <Verse lines={allLines(dayPoem).slice(0, 2)} language={dayPoem.language} className="verse mt-3 text-center text-lg leading-loose" />
               </div>
             </div>
           )}
@@ -140,7 +140,7 @@ export default function Home() {
             return (
               <li key={p.slug} className="card flex flex-col p-5">
                 <Link href={`/sher/${p.slug}`} className="font-serif font-bold text-navy hover:underline">{p.title}</Link>
-                <Verse lines={allLines(p).slice(0, 3)} old={toOldLines(allLines(p).slice(0, 3), p.language)} language={p.language} className="verse mt-3 flex-1 space-y-1 text-center text-[0.95rem] leading-relaxed text-ink-2" />
+                <Verse lines={allLines(p).slice(0, 3)} language={p.language} className="verse mt-3 flex-1 space-y-1 text-center text-[0.95rem] leading-relaxed text-ink-2" />
                 <div className="mt-4 flex items-center gap-2 border-t border-rail pt-3 text-xs text-ink-3">
                   <Avatar name={poet?.nameUz ?? "?"} poet={p.poet} size={28} />
                   <Link href={`/shoir/${p.poet}`} className="truncate hover:text-navy">{poet?.nameUz}</Link>
@@ -160,7 +160,7 @@ export default function Home() {
         <section className="px-4 pt-14">
           <div className="mx-auto max-w-[1180px] rounded-lg bg-cream-2 px-6 py-12 text-center">
             <h2 className="section-title justify-center">Kun she'ri</h2>
-            <Verse lines={allLines(dayPoem).slice(0, 6)} old={toOldLines(allLines(dayPoem).slice(0, 6), dayPoem.language)} language={dayPoem.language} className="verse mx-auto mt-6 max-w-2xl space-y-1 text-xl leading-loose" />
+            <Verse lines={allLines(dayPoem).slice(0, 6)} language={dayPoem.language} className="verse mx-auto mt-6 max-w-2xl space-y-1 text-xl leading-loose" />
             <p className="mt-4 text-sm text-ink-3">
               <Link href={`/shoir/${dayPoet.slug}`} className="hover:text-navy">{dayPoet.nameUz}</Link> · {dayPoem.title}
             </p>
@@ -169,17 +169,17 @@ export default function Home() {
         </section>
       )}
 
-      {/* Services */}
+      {/* Projects */}
       <section className="mx-auto max-w-[1180px] px-4 pt-14">
         <div className="flex items-center justify-between">
-          <h2 className="section-title">Qo'shimcha xizmatlar</h2>
-          <Link href="/xizmatlar" className="text-sm text-gold hover:underline">Barchasi</Link>
+          <h2 className="section-title">Loyihalar</h2>
+          <Link href="/loyihalar" className="text-sm text-gold hover:underline">Barchasi</Link>
         </div>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {[
+            { href: "/loyihalar/yozuv", icon: "repost", t: "Yozuv o'girgich", d: "Kirill, lotin, 2027-yilgi yangi alifbo va eski o'zbek yozuvi o'rtasida istalgan matnni o'giradi." },
             { href: "/oqish", icon: "scroll", t: "Qo'lyozma o'qish", d: "Arab yozuvidagi qo'lyozma rasmini yuklang — AI uni o'qib, lotin yozuviga o'giradi." },
-            { href: "/aruz", icon: "feather", t: "Aruz skaneri", d: "Baytni hijolarga ajratadi va mumtoz vaznini aniqlaydi." },
-            { href: "/lugat", icon: "quote", t: "She'riy lug'at", d: "Eski so'zlarning ma'nosi va she'rlardagi jonli namunalari." },
+            { href: "/lugat/navoiy", icon: "quote", t: "Navoiy lug'ati", d: "Navoiy asarlaridagi so'zlar eski yozuvdagi shakli bilan; she'rlarda bosib ma'nosini ko'ring." },
           ].map((s) => (
             <Link key={s.href} href={s.href} className="card block p-6 transition-colors hover:border-sand-2">
               <span className="text-gold"><Icon name={s.icon} size={24} /></span>

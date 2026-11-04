@@ -7,7 +7,6 @@ import { Icon } from "@/components/icon";
 import { Logo } from "@/components/logo";
 import { currentLocale, LOCALES, setLocale } from "@/components/locale";
 import { Avatar } from "@/components/avatar";
-import { useOldScript } from "@/components/reader-prefs";
 import { useSession } from "@/components/session";
 import { NAV } from "@/content/site";
 
@@ -89,22 +88,6 @@ function WorldMenu() {
         </div>
       )}
     </div>
-  );
-}
-
-function OldScriptToggle() {
-  const [on, setOn] = useOldScript();
-  return (
-    <button
-      type="button"
-      aria-pressed={on}
-      aria-label="Eski yozuvda o'qish"
-      title="Eski o'zbek yozuvida o'qish"
-      onClick={() => setOn(!on)}
-      className={`grid h-9 w-9 place-items-center rounded-full border font-arabic text-lg leading-none ${on ? "border-white bg-white/25 text-white" : "border-white/25 text-[var(--hero-ink)] hover:bg-white/10"}`}
-    >
-      ع
-    </button>
   );
 }
 
@@ -203,7 +186,6 @@ export function SiteHeader() {
             <Icon name="search" size={17} />
           </button>
           <WorldMenu />
-          <OldScriptToggle />
           <ThemeToggle />
           <UserMenu />
           <button
