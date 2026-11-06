@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muallim soniy o'yinlari</title>
+<style>
+:root{
+  --bg:#f6f1e7; --card:#fffdf8; --ink:#2b2418; --muted:#7a6f5c; --line:#e3d9c4;
+  --accent:#1f6f5c; --accent-ink:#fff; --good:#2e8b57; --bad:#c0392b; --warn:#d99a1e;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#16140f; --card:#211e16; --ink:#f1ead8; --muted:#a89f89; --line:#3a3427;
+    --accent:#3fb89a; --accent-ink:#06231c; --good:#4fc47f; --bad:#e8695b; --warn:#e8b64a; }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:1.25rem;margin:0}
+.ar{font-family:"Amiri","Scheherazade New","Noto Naskh Arabic","Geeza Pro","Al Nile","Traditional Arabic","Times New Roman",serif;direction:rtl;unicode-bidi:isolate}
+select,button{font:inherit;color:inherit}
+select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+button{cursor:pointer}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:10px 18px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.game-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.game-card:hover{border-color:var(--accent)}
+.game-card .ico{font-size:1.8rem}
+.game-card b{font-size:1.05rem}
+.game-card span.d{color:var(--muted);font-size:.9rem}
+.game-card span.best{color:var(--accent);font-size:.85rem;font-weight:600}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.stat{color:var(--muted);font-weight:600}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.center{text-align:center}
+.big{font-size:4rem;line-height:1.5}
+.hint{color:var(--muted);font-size:.95rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-width:96px;font-weight:600;font-size:1.1rem}
+.opt:hover{border-color:var(--accent)}
+.opt.good{border-color:var(--good);background:color-mix(in srgb,var(--good) 18%,var(--card))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card))}
+.opt.sel{border-color:var(--warn)}
+.opt.done{opacity:.35;pointer-events:none}
+.opt.ar{font-size:2rem;font-weight:400;line-height:1.6}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols .opt{width:100%}
+.cols .opt.ar{font-size:1.9rem}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mem{aspect-ratio:1/1.05;border-radius:12px;border:2px solid var(--line);background:var(--accent);color:var(--accent-ink);font-size:1.6rem;display:flex;align-items:center;justify-content:center;padding:4px;overflow:hidden}
+.mem.open{background:var(--card);color:var(--ink)}
+.mem.open.ar{font-size:1.9rem}
+.mem.matched{background:color-mix(in srgb,var(--good) 22%,var(--card));border-color:var(--good)}
+.mem.open:not(.ar){font-weight:600;font-size:1.15rem}
+.tiles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;direction:rtl;margin-top:12px}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:12px;min-width:56px;padding:6px 10px;font-size:2.2rem;line-height:1.7}
+.tile.used{opacity:.25;pointer-events:none}
+.slot{min-height:92px;border:2px dashed var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:3.2rem;direction:rtl;padding:0 12px;line-height:1.6}
+.blank{display:inline-block;min-width:1.1em;border-bottom:4px solid var(--accent);color:var(--accent);text-align:center}
+#wheelBox{position:relative;width:min(88vw,340px);margin:0 auto}
+#wheelBox canvas{width:100%;height:auto;display:block;transition:transform 4.2s cubic-bezier(.12,.7,.1,1)}
+#pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:28px solid var(--bad);filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.latin{font-size:1.5rem;font-weight:700;color:var(--accent);min-height:2rem;margin-top:4px}
+.msg{min-height:1.4rem;margin-top:10px;font-weight:600}
+.msg.good{color:var(--good)} .msg.bad{color:var(--bad)}
+.speak{background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.9rem}
+.end{font-size:1.2rem;font-weight:700}
+@media (max-width:520px){.big{font-size:3.2rem}.cards{gap:6px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📖 Muallim soniy o'yinlari</h1>
+    <label class="hint">Darslar: <select id="level">
+      <option value="2">ا ر ز — gacha</option>
+      <option value="3">ا ر ز م — gacha</option>
+      <option value="4" selected>ا ر ز م ت — gacha (hammasi)</option>
+    </select></label>
+  </header>
+  <div id="app"></div>
+</div>
+
+<script>
+/* So'zlar: "Muallim soniy" 1–2-betlar (ا ر ز م ت darslari). [arabcha, lotincha o'qilishi, dars raqami]
+   1=ر  2=ز  3=م  4=ت  (alif hamma darsda ishtirok etadi) */
+const WORDS = [
+  ["اَرْ","ar",1],["اِرْ","ir",1],["اُرْ","ur",1],
+  ["اَزْ","az",2],["اِزْ","iz",2],["اُزْ","uz",2],["زَرْ","zar",2],["زِرْ","zir",2],["زُرْ","zur",2],
+  ["اَزْرُ","azru",2],["اِزْرُ","izru",2],["اُزْرُ","uzru",2],["اُرْزُ","urzu",2],
+  ["اَمْ","am",3],["اِمْ","im",3],["اُمْ","um",3],["مُرْ","mur",3],["مُزْ","muz",3],["رُمْ","rum",3],
+  ["اَمَرَ","amara",3],["اُمِرَ","umira",3],["اَمْرُ","amru",3],["اِمْرُ","imru",3],["رَمْزُ","ramzu",3],["اِرْمِ","irmi",3],
+  ["مَرْمَرْ","marmar",3],["رَمْرَمْ","ramram",3],["زَمْزَمْ","zamzam",3],["اَرْزَمْ","arzam",3],
+  ["مَتْ","mat",4],["مِتْ","mit",4],["مُتْ","mut",4],["تَمَرْ","tamar",4],["تَرِرْ","tarir",4],
+  ["زُرْتَ","zurta",4],["اَمْرِتِ","amriti",4],["مَرَرْتُ","marartu",4],["اُمِرْتُ","umirtu",4],["اَمَرَتْ","amarat",4],
+  ["اَمَرْتُمْ","amartum",4],["اُمِرْتُمْ","umirtum",4],["مَرَرْتُمْ","marartum",4],["مُرِرْتُمْ","murirtum",4]
+].map(([ar,lat,lesson])=>({ar,lat,lesson}));
+const LETTERS = ["ا","ر","ز","م","ت"];
+
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const rnd = n => Math.floor(Math.random()*n);
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; };
+const pick = (a,n) => shuffle(a).slice(0,n);
+const MARKS = /[ً-ْ]/;
+function clusters(w){ const out=[]; for(const ch of w){ if(MARKS.test(ch)&&out.length) out[out.length-1]+=ch; else out.push(ch);} return out; }
+const base = c => c.replace(/[ً-ْ]/g,"");
+const pool = () => WORDS.filter(w=>w.lesson<=+$("#level").value);
+
+function store(k,v){ try{ if(v===undefined) return +localStorage.getItem("ms_"+k)||0; localStorage.setItem("ms_"+k,v);}catch{return 0;} }
+function saveBest(k,score){ const b=store(k); if(score>b){store(k,score);return true;} return false; }
+
+function speak(t){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="ar-SA"; u.rate=.7; speechSynthesis.speak(u);}catch{} }
+const canSpeak = "speechSynthesis" in window;
+const speakBtn = t => canSpeak ? `<button class="speak" data-speak="${t}">🔊 eshitish</button>` : "";
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-speak]"); if(b) speak(b.dataset.speak); });
+
+const GAMES = [
+  {id:"spin",  ico:"🎡", name:"Spin", desc:"G'ildirakni aylantiring, tushgan so'zni o'qing", run:spin},
+  {id:"match", ico:"🔗", name:"Juftlash", desc:"Arabcha so'zni lotincha o'qilishi bilan ulang", run:match},
+  {id:"memory",ico:"🃏", name:"Xotira kartalari", desc:"Bir xil juftliklarni toping", run:memory},
+  {id:"quiz",  ico:"❓", name:"Viktorina", desc:"To'g'ri o'qilishini tanlang, 3 jon", run:quiz},
+  {id:"order", ico:"🔤", name:"Harflarni tartiblash", desc:"Aralash harflardan so'zni yig'ing", run:order},
+  {id:"gap",   ico:"🕳️", name:"Tushib qolgan harf", desc:"So'zdagi yetishmayotgan harfni toping", run:gap},
+];
+
+function home(){
+  app.innerHTML = `<div class="grid">${GAMES.map(g=>`
+    <button class="game-card" data-g="${g.id}"><span class="ico">${g.ico}</span><b>${g.name}</b>
+    <span class="d">${g.desc}</span><span class="best">${store("best_"+g.id)?"Eng yaxshi: "+store("best_"+g.id):""}</span></button>`).join("")}</div>
+    <p class="hint center" style="margin-top:18px">So'zlar «Muallim soniy» kitobining 1–2-betlaridan (ا ر ز م ت darslari).</p>`;
+  app.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>start(b.dataset.g));
+}
+let current=null;
+function start(id){ current=GAMES.find(g=>g.id===id); frame(); current.run($("#stage")); }
+function frame(){
+  app.innerHTML = `<div class="bar"><button class="btn ghost" id="back">← Orqaga</button><b>${current.ico} ${current.name}</b><span class="stat" id="stat"></span></div><div id="stage"></div>`;
+  $("#back").onclick=home;
+}
+const setStat = t => { const s=$("#stat"); if(s) s.textContent=t; };
+function finish(stage,score,label){
+  const nb = saveBest("best_"+current.id,score);
+  stage.innerHTML = `<div class="panel center"><div class="end">${label}</div>
+   <p>Natija: <b>${score}</b>${nb?" 🎉 yangi rekord!":""}</p>
+   <div class="row"><button class="btn" id="again">Qayta o'ynash</button><button class="btn ghost" id="home">Bosh sahifa</button></div></div>`;
+  $("#again").onclick=()=>{frame();current.run($("#stage"));}; $("#home").onclick=home;
+}
+const needPool = (stage,n)=>{ if(pool().length<n){stage.innerHTML=`<div class="panel center">Bu daraja uchun so'z yetarli emas. Darslarni kengaytiring.</div>`;return true;} return false; };
+
+/* 1. SPIN */
+function spin(stage){
+  if(needPool(stage,8)) return;
+  let words=pick(pool(),8), rot=0, busy=false, ok=0, tot=0;
+  stage.innerHTML = `<div class="panel center"><div id="wheelBox"><div id="pointer"></div><canvas id="cv" width="680" height="680"></canvas></div>
+    <div class="row"><button class="btn" id="go">Aylantirish</button><button class="btn ghost" id="newW">Yangi g'ildirak</button></div>
+    <div id="res"></div></div>`;
+  const cv=$("#cv"), ctx=cv.getContext("2d"), cols=["#1f6f5c","#c98a1b","#8a3b6b","#2f6fa8","#b5483a","#5a8a2e","#7a5aa8","#2a8a8a"];
+  function draw(){
+    const R=340, seg=2*Math.PI/words.length; ctx.clearRect(0,0,680,680);
+    words.forEach((w,i)=>{
+      const a0=-Math.PI/2+i*seg;
+      ctx.beginPath(); ctx.moveTo(R,R); ctx.arc(R,R,R-4,a0,a0+seg); ctx.closePath();
+      ctx.fillStyle=cols[i%cols.length]; ctx.fill(); ctx.strokeStyle="#fff"; ctx.lineWidth=4; ctx.stroke();
+      ctx.save(); ctx.translate(R,R); ctx.rotate(a0+seg/2); ctx.fillStyle="#fff";
+      ctx.font='64px "Amiri","Noto Naskh Arabic","Geeza Pro",serif'; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.direction="rtl";
+      ctx.fillText(w.ar,R*0.58,0); ctx.restore();
+    });
+    ctx.beginPath(); ctx.arc(R,R,36,0,7); ctx.fillStyle="#fff"; ctx.fill();
+  }
+  draw();
+  if(document.fonts) document.fonts.ready.then(draw);
+  $("#newW").onclick=()=>{ if(busy)return; words=pick(pool(),8); rot=0; cv.style.transition="none"; cv.style.transform="rotate(0deg)"; draw(); $("#res").innerHTML=""; };
+  $("#go").onclick=()=>{
+    if(busy)return; busy=true; $("#res").innerHTML=""; $("#go").disabled=true;
+    rot += 360*5 + rnd(360);
+    cv.style.transition=""; cv.getBoundingClientRect(); cv.style.transform=`rotate(${rot}deg)`;
+    setTimeout(()=>{
+      const ang=((360-(rot%360))%360), idx=Math.floor(ang/(360/words.length)), w=words[idx];
+      $("#res").innerHTML=`<div class="big ar">${w.ar}</div><div class="latin" id="lt"></div>
+        <div class="row">${speakBtn(w.ar)}<button class="btn ghost" id="show">O'qilishini ko'rsat</button></div>
+        <div class="row"><button class="btn" id="yes">✅ To'g'ri o'qidim</button><button class="btn ghost" id="no">🔁 Qayta</button></div>`;
+      $("#show").onclick=()=>$("#lt").textContent=w.lat;
+      const done=g=>{ tot++; if(g)ok++; setStat(`${ok}/${tot}`); $("#res").innerHTML=`<div class="latin">${w.lat}</div>`; busy=false; $("#go").disabled=false; saveBest("best_spin",ok); };
+      $("#yes").onclick=()=>done(true); $("#no").onclick=()=>done(false);
+    },4300);
+  };
+}
+
+/* 2. JUFTLASH */
+function match(stage){
+  if(needPool(stage,6)) return;
+  let score=0, round=0; const ROUNDS=3;
+  function next(){
+    if(round>=ROUNDS) return finish(stage,score,"Barakalla!");
+    round++; setStat(`Tur ${round}/${ROUNDS} · ball ${score}`);
+    const ws=pick(pool(),6); let selA=null, left=6, errs=0;
+    const L=shuffle(ws), Rr=shuffle(ws);
+    stage.innerHTML=`<div class="panel"><div class="hint center">Arabcha so'zni, so'ng uning o'qilishini bosing</div>
+      <div class="cols" style="margin-top:12px"><div id="cA">${L.map((w,i)=>`<button class="opt ar" data-i="${i}" style="margin-bottom:8px">${w.ar}</button>`).join("")}</div>
+      <div id="cB">${Rr.map((w,i)=>`<button class="opt" data-i="${i}" style="margin-bottom:8px;min-height:62px">${w.lat}</button>`).join("")}</div></div></div>`;
+    stage.querySelectorAll("#cA .opt").forEach(b=>b.onclick=()=>{
+      stage.querySelectorAll("#cA .opt").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); selA=+b.dataset.i; });
+    stage.querySelectorAll("#cB .opt").forEach(b=>b.onclick=()=>{
+      if(selA===null) return;
+      const a=L[selA], bb=Rr[+b.dataset.i], ba=stage.querySelector(`#cA [data-i="${selA}"]`);
+      if(a===bb){ ba.classList.remove("sel"); ba.classList.add("good","done"); b.classList.add("good","done"); selA=null; score+=Math.max(1,3-errs); errs=0; if(--left===0) setTimeout(next,600); setStat(`Tur ${round}/${ROUNDS} · ball ${score}`); }
+      else { errs++; b.classList.add("bad"); setTimeout(()=>b.classList.remove("bad"),400); }
+    });
+  }
+  next();
+}
+
+/* 3. XOTIRA */
+function memory(stage){
+  if(needPool(stage,6)) return;
+  const ws=pick(pool(),6);
+  const cards=shuffle(ws.flatMap(w=>[{k:w.lat,t:w.ar,ar:true},{k:w.lat,t:w.lat,ar:false}]));
+  let first=null, lock=false, moves=0, found=0;
+  stage.innerHTML=`<div class="panel"><div class="cards">${cards.map((c,i)=>`<button class="mem" data-i="${i}">?</button>`).join("")}</div></div>`;
+  setStat("Yurish: 0");
+  stage.querySelectorAll(".mem").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i, c=cards[i];
+    if(lock||b.classList.contains("open")) return;
+    b.classList.add("open"); if(c.ar) b.classList.add("ar"); b.textContent=c.t;
+    if(first===null){ first=i; return; }
+    moves++; setStat("Yurish: "+moves);
+    const f=cards[first], fb=stage.querySelector(`[data-i="${first}"]`);
+    if(f.k===c.k && f.ar!==c.ar){ fb.classList.add("matched"); b.classList.add("matched"); first=null; if(++found===6) setTimeout(()=>finish(stage,Math.max(1,40-moves*2),`${moves} yurishda topdingiz!`),500); }
+    else { lock=true; setTimeout(()=>{ [fb,b].forEach(x=>{x.classList.remove("open","ar");x.textContent="?";}); first=null; lock=false; },800); }
+  });
+}
+
+/* 4. VIKTORINA */
+function quiz(stage){
+  if(needPool(stage,6)) return;
+  const qs=pick(pool(),10); let i=0, lives=3, score=0;
+  function next(){
+    if(lives<=0||i>=qs.length) return finish(stage,score,lives<=0?"Janlar tugadi":"Barakalla!");
+    const w=qs[i]; setStat(`❤️ ${lives} · ball ${score} · ${i+1}/${qs.length}`);
+    const others=shuffle(WORDS.filter(x=>x!==w&&x.lat!==w.lat)).sort((a,b)=>Math.abs(a.lat.length-w.lat.length)-Math.abs(b.lat.length-w.lat.length)).slice(0,6);
+    const opts=shuffle([w,...pick(others,3)]);
+    stage.innerHTML=`<div class="panel center"><div class="big ar">${w.ar}</div><div class="row">${speakBtn(w.ar)}</div>
+      <div class="row">${opts.map(o=>`<button class="opt" data-l="${o.lat}">${o.lat}</button>`).join("")}</div><div class="msg" id="m"></div></div>`;
+    stage.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      stage.querySelectorAll(".opt").forEach(x=>x.style.pointerEvents="none");
+      if(b.dataset.l===w.lat){ b.classList.add("good"); score+=10; $("#m").textContent="To'g'ri!"; $("#m").className="msg good"; }
+      else { b.classList.add("bad"); stage.querySelector(`[data-l="${w.lat}"]`).classList.add("good"); lives--; $("#m").textContent="Noto'g'ri — to'g'risi: "+w.lat; $("#m").className="msg bad"; }
+      i++; setTimeout(next,1100);
+    });
+  }
+  next();
+}
+
+/* 5. HARFLARNI TARTIBLASH */
+function order(stage){
+  const ps=pool().filter(w=>clusters(w.ar).length>=3);
+  if(ps.length<5){ stage.innerHTML=`<div class="panel center">Bu daraja uchun so'z yetarli emas.</div>`; return; }
+  const qs=pick(ps,6); let i=0, score=0;
+  function next(){
+    if(i>=qs.length) return finish(stage,score,"Barakalla!");
+    const w=qs[i], cl=clusters(w.ar); let t=shuffle(cl); if(t.join("")===cl.join("")) t=shuffle(cl);
+    let got=[]; setStat(`${i+1}/${qs.length} · ball ${score}`);
+    stage.innerHTML=`<div class="panel center"><div class="hint">O'qilishi: <b>${w.lat}</b> — harflarni o'ngdan chapga tering</div>
+      <div class="slot ar" id="slot" style="margin-top:12px"></div>
+      <div class="tiles ar" id="tl">${t.map((c,k)=>`<button class="tile ar" data-k="${k}">${c}</button>`).join("")}</div>
+      <div class="row"><button class="btn ghost" id="undo">⌫ O'chirish</button></div><div class="msg" id="m"></div></div>`;
+    const used=[];
+    const render=()=>{ $("#slot").textContent=got.join(""); stage.querySelectorAll(".tile").forEach(b=>b.classList.toggle("used",used.includes(+b.dataset.k))); };
+    stage.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{
+      const k=+b.dataset.k; used.push(k); got.push(t[k]); render();
+      if(got.length===cl.length){
+        const ok=got.join("")===cl.join("");
+        $("#m").textContent=ok?"To'g'ri!":"Noto'g'ri — to'g'risi: "+w.ar; $("#m").className="msg "+(ok?"good":"bad");
+        stage.querySelectorAll(".tile,#undo").forEach(x=>x.style.pointerEvents="none");
+        if(ok) score+=10; i++; setTimeout(next,ok?900:1800);
+      }
+    });
+    $("#undo").onclick=()=>{ used.pop(); got.pop(); render(); };
+  }
+  next();
+}
+
+/* 6. TUSHIB QOLGAN HARF */
+function gap(stage){
+  const ps=pool().filter(w=>clusters(w.ar).length>=3);
+  if(ps.length<5){ stage.innerHTML=`<div class="panel center">Bu daraja uchun so'z yetarli emas.</div>`; return; }
+  const qs=pick(ps,10); let i=0, score=0, lives=3;
+  function next(){
+    if(lives<=0||i>=qs.length) return finish(stage,score,lives<=0?"Janlar tugadi":"Barakalla!");
+    const w=qs[i], cl=clusters(w.ar), h=rnd(cl.length), ans=base(cl[h]);
+    setStat(`❤️ ${lives} · ball ${score} · ${i+1}/${qs.length}`);
+    const word=cl.map((c,k)=>k===h?`<span class="blank">&nbsp;</span>`:c).join("");
+    const opts=shuffle([ans,...pick(LETTERS.filter(l=>l!==ans),3)]);
+    stage.innerHTML=`<div class="panel center"><div class="hint">O'qilishi: <b>${w.lat}</b></div>
+      <div class="big ar">${word}</div>
+      <div class="row">${opts.map(o=>`<button class="opt ar" data-l="${o}">${o}</button>`).join("")}</div><div class="msg" id="m"></div></div>`;
+    stage.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      stage.querySelectorAll(".opt").forEach(x=>x.style.pointerEvents="none");
+      const ok=b.dataset.l===ans;
+      b.classList.add(ok?"good":"bad"); if(!ok) stage.querySelector(`[data-l="${ans}"]`).classList.add("good");
+      $("#m").textContent=ok?"To'g'ri!":"Noto'g'ri"; $("#m").className="msg "+(ok?"good":"bad");
+      stage.querySelector(".big").textContent=w.ar;
+      if(ok) score+=10; else lives--; i++; setTimeout(next,1200);
+    });
+  }
+  next();
+}
+
+$("#level").onchange=()=>{ if(current&&$("#stage")) start(current.id); else home(); };
+home();
+</script>
+</body>
+</html>

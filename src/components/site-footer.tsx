@@ -72,6 +72,10 @@ export function SiteFooter() {
         <p className="mx-auto max-w-[1180px] px-4 py-4 text-xs text-[var(--hero-ink)]/60">
           She'r matnlari ochiq manbalardan olingan; har bir she'r sahifasida manbasi ko'rsatilgan.{" "}
           <Link href="/rasmlar" className="underline hover:text-[var(--hero-ink)]">Rasmlar mualliflari</Link>
+          {" · "}
+          <a href="/taqdimot/Turkiy-Devon-milliy-AI.pdf" target="_blank" rel="noopener" className="underline hover:text-[var(--hero-ink)]">Loyiha taqdimoti (PDF)</a>
+          {" · "}
+          <a href="/taqdimot/Turkiy-Devon-milliy-AI.pptx" className="underline hover:text-[var(--hero-ink)]">PPTX</a>
         </p>
       </div>
     </footer>
