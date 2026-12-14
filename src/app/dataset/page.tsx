@@ -36,8 +36,10 @@ export default function DatasetPage() {
         <p className="text-sm text-gold">Ochiq ma'lumot</p>
         <h1 className="mt-1 text-4xl">Chig'atoy qo'lyozmalari dataseti</h1>
         <p className="mt-2 max-w-2xl text-ink-3">
-          Hozircha chig'atoy qo'lyozmalarini o'qiydigan ochiq AI model ham, uni o'qitish uchun ochiq dataset ham yo'q.
-          Turkiy Devon'da tuzatilgan har bir satr shu bo'shliqni to'ldiradi.
+          Arab yozuvidagi usmonli turkcha uchun Transkribus'da model bor (789 sahifada o'qitilgan, xatosi 11,6%), lekin
+          chig'atoy qo'lyozmalarini o'qiydigan ochiq AI model ham, uni o'qitish uchun ochiq dataset ham hali yo'q.
+          Turkiy Devon'da tuzatilgan har bir satr shu bo'shliqni to'ldiradi.{" "}
+          <Link href="/loyihalar/ilmiy-asos" className="text-gold hover:underline">Ilmiy asos</Link>
         </p>
         <div className="mt-10">
           <Suspense fallback={<div className="skeleton h-20 w-full" />}>

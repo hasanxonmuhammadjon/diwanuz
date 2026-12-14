@@ -46,3 +46,5 @@ next-env.d.ts
 
 # Licensed sources shared for private use; never publish.
 /foydalanish uchun manbalar/
+# research papers collected for the pitch (publishers' copyright; cited, not redistributed)
+/qushimcha_manbalar/

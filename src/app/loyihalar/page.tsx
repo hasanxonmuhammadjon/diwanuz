@@ -14,6 +14,7 @@ const PROJECTS = [
   { href: "/aruz", icon: "feather", t: "Aruz skaneri", d: "Baytni hijolarga ajratib, mumtoz vaznini aniqlaydi." },
   { href: "/qolyozmalar", icon: "scroll", t: "Qo'lyozmalar to'plami", d: "Jahon kutubxonalaridan ochiq litsenziyali mumtoz qo'lyozmalar." },
   { href: "/dataset", icon: "link", t: "Ochiq dataset", d: "Foydalanuvchilar tuzatgan qo'lyozma satrlari — tadqiqotchilar uchun ochiq." },
+  { href: "/loyihalar/ilmiy-asos", icon: "quote", t: "Ilmiy asos", d: "Loyiha tayangan tadqiqotlar: Transkribus tajribasi, o'zbek tili korpuslari va raqamli filologiya — har biri nima deydi va bizga nima beradi." },
 ];
 
 export default function Page() {
